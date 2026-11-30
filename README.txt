@@ -4,8 +4,8 @@ Donate link: http://xylusthemes.com/
 Tags: import, meetup, event sync, events calendar, event aggregator
 Requires at least: 4.0
 Requires PHP: 5.3
-Tested up to: 7.1
-Stable tag: 1.7.7
+Tested up to: 7.2
+Stable tag: 1.7.8
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -198,6 +198,10 @@ Yes. The plugin works on both single-site and multisite WordPress installations.
 
 
 == Changelog ==
+
+= 1.7.8 =
+* FIXED: Updated the Meetup public GraphQL API endpoint to resolve event fetching issues.
+* IMPROVEMENTS: Support for WP 7.2.
 
 = 1.7.7 =
 * ADDED: Export iCal button for events.
