@@ -16,7 +16,7 @@ class Import_Meetup_Events_Public_API {
      * Contain Meetup GraphQL URL
      * @access private
      */
-    private $api_url = 'https://www.meetup.com/gql2';
+    private $api_url = 'https://api.meetup.com/gql-ext';
 
     /**
      * Initialize Meetup GraphQL.
