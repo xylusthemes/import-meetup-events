@@ -2,10 +2,10 @@
 Contributors: xylus, dharm1025, rajat1192
 Donate link: http://xylusthemes.com/
 Tags: import, meetup, event sync, events calendar, event aggregator
-Requires at least: 4.0
-Requires PHP: 5.3
+Requires at least: 5.0
+Requires PHP: 7.4
 Tested up to: 7.2
-Stable tag: 1.7.8
+Stable tag: 1.7.9
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -197,7 +197,40 @@ No. The plugin checks for existing events before importing. If an event has alre
 Yes. The plugin works on both single-site and multisite WordPress installations. The Pro version includes multisite-friendly licensing for agencies.
 
 
+== External services ==
+
+This plugin connects to the following external services to provide event importing, authorization, map embedding, and optional deactivation feedback:
+
+= Meetup GraphQL API (api.meetup.com) =
+* **When it is called:** Whenever you manually import Meetup events, preview/look up a Meetup group name, or run scheduled background imports.
+* **Data sent:** Meetup Event IDs, Meetup group URL names/slugs, pagination cursors, and (if configured) your Meetup API key or OAuth Bearer access token in the `Authorization` header.
+* **Terms & Privacy:** [Meetup Terms of Service](https://www.meetup.com/terms/) | [Meetup Privacy Policy](https://www.meetup.com/privacy/)
+
+= Meetup OAuth 2.0 (secure.meetup.com) =
+* **When it is called:** Only when an administrator explicitly clicks "Connect" to authorize a Meetup OAuth consumer or when refreshing an expired OAuth user access token.
+* **Data sent:** Your Meetup OAuth client ID, client secret, callback redirect URI, authorization code or refresh token, and CSRF state parameter.
+* **Terms & Privacy:** [Meetup Terms of Service](https://www.meetup.com/terms/) | [Meetup Privacy Policy](https://www.meetup.com/privacy/)
+
+= Xylus Themes Feedback API (api.xylusthemes.com) =
+* **When it is called:** Only if an administrator explicitly clicks "Submit & Deactivate" in the plugin deactivation feedback modal on the Plugins screen (clicking "Skip & Deactivate" sends no data).
+* **Data sent:** Administrator email address, administrator first/last name, site URL, plugin slug/version, selected deactivation reason, and any optional feedback text entered.
+* **Terms & Privacy:** [Xylus Themes Terms](https://xylusthemes.com/terms-and-conditions/) | [Xylus Themes Privacy Policy](https://xylusthemes.com/privacy-policy/)
+
+= Google Maps Embed (maps.google.com / www.google.com/maps/embed/v1/place) =
+* **When it is called:** When displaying an event details page that includes venue address or latitude/longitude coordinates.
+* **Data sent:** Event venue name/address/coordinates and (if configured in plugin settings) your Google Maps Embed API key, plus standard browser request headers from visitors viewing the page.
+* **Terms & Privacy:** [Google Maps Terms of Service](https://www.google.com/help/terms_maps/) | [Google Privacy Policy](https://policies.google.com/privacy)
+
+
 == Changelog ==
+
+= 1.7.9 =
+* ADDED: Option to display organizer email on the frontend event details page.
+* ADDED: Uninstall settings to optionally delete plugin settings or imported Meetup events.
+* FIXED: Hardened public AJAX pagination endpoint with strict attribute allowlist and rate limiting. Reported by abiyoka.
+* FIXED: Hardened imported event descriptions, venue, and organizer data sanitization to prevent XSS.
+* IMPROVEMENTS: Added capability, nonce, and validation checks across admin, OAuth, metabox, and settings handlers.
+* IMPROVEMENTS: Migrated Meetup GraphQL requests to the WordPress HTTP API and improved PHP 7.4+ compatibility.
 
 = 1.7.8 =
 * FIXED: Updated the Meetup public GraphQL API endpoint to resolve event fetching issues.
@@ -211,7 +244,7 @@ Yes. The plugin works on both single-site and multisite WordPress installations.
 
 = 1.7.6 =
 * FIXED: Classic Editor support and bug fix for event description formatting.
-* IMPROVEMENT: Enhanced security and permission checks in Meetup OAuth authorization flow. Reported by Hacksparr0w.
+* IMPROVEMENT: Enhanced security and permission checks in Meetup OAuth authorization flow. Reported by Robert Bou Poveda (aka Hacksparr0w).
 
 = 1.7.5 =
 * ADDED: New setting to configure the number of past events displayed.
