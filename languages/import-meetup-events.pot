@@ -2,59 +2,59 @@
 # This file is distributed under the GPL-2.0+.
 msgid ""
 msgstr ""
+"Content-Transfer-Encoding: 8bit\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"MIME-Version: 1.0\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"POT-Creation-Date: 2026-12-04T06:40:22+00:00\n"
 "Project-Id-Version: Import Meetup Events 1.7.8\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/import-meetup-events\n"
-"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
-"Language-Team: LANGUAGE <LL@li.org>\n"
-"MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=UTF-8\n"
-"Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-30T06:15:42+00:00\n"
-"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: import-meetup-events\n"
+"X-Generator: WP-CLI 3.0.1\n"
 
 #. Plugin Name of the plugin
-#: import-meetup-events.php
+#: import-meetup-events.php:3
 msgid "Import Meetup Events"
 msgstr ""
 
 #. Plugin URI of the plugin
-#: import-meetup-events.php
+#: import-meetup-events.php:4
 msgid "https://xylusthemes.com/plugins/import-meetup-events/"
 msgstr ""
 
 #. Description of the plugin
-#: import-meetup-events.php
+#: import-meetup-events.php:5
 msgid "Import Meetup Events allows you to import Meetup (meetup.com) events into your WordPress site effortlessly."
 msgstr ""
 
 #. Author of the plugin
-#: import-meetup-events.php
+#: import-meetup-events.php:11
 msgid "xylus"
 msgstr ""
 
 #. Author URI of the plugin
-#: import-meetup-events.php
+#: import-meetup-events.php:12
 msgid "http://xylusthemes.com/"
 msgstr ""
 
-#: import-meetup-events.php:109
-#: import-meetup-events.php:118
+#: import-meetup-events.php:112
+#: import-meetup-events.php:121
 msgid "Cheatin&#8217; huh?"
 msgstr ""
 
-#: import-meetup-events.php:218
-#: includes/class-import-meetup-events-admin.php:416
+#: import-meetup-events.php:221
+#: includes/class-import-meetup-events-admin.php:429
 msgid "Setting"
 msgstr ""
 
-#: import-meetup-events.php:223
-#: includes/class-import-meetup-events-common.php:1101
+#: import-meetup-events.php:226
+#: includes/class-import-meetup-events-common.php:1115
 msgid "Docs"
 msgstr ""
 
-#: import-meetup-events.php:232
+#: import-meetup-events.php:235
 #: includes/class-import-meetup-events-admin.php:259
 #: templates/admin-sidebar.php:16
 #: templates/admin-sidebar.php:19
@@ -93,44 +93,69 @@ msgstr ""
 msgid "Other reasons"
 msgstr ""
 
-#: includes/class-ime-plugin-deactivation.php:209
+#: includes/class-ime-plugin-deactivation.php:81
+#: includes/class-import-meetup-events-authorize.php:32
+#: includes/class-import-meetup-events-authorize.php:65
+#: includes/class-import-meetup-events-authorize.php:83
+#: includes/class-import-meetup-events-common.php:168
+#: includes/class-import-meetup-events-manage-import.php:40
+#: includes/class-import-meetup-events-manage-import.php:72
+#: includes/class-import-meetup-events-manage-import.php:94
+#: includes/class-import-meetup-events-manage-import.php:164
+#: includes/class-import-meetup-events-manage-import.php:183
+#: includes/class-import-meetup-events-manage-import.php:199
+#: includes/class-import-meetup-events-manage-import.php:217
+#: includes/class-import-meetup-events-manage-import.php:244
+#: includes/class-import-meetup-events-manage-import.php:265
+msgid "You do not have sufficient permissions to perform this action."
+msgstr ""
+
+#: includes/class-ime-plugin-deactivation.php:92
+msgid "Unable to submit feedback right now."
+msgstr ""
+
+#: includes/class-ime-plugin-deactivation.php:136
+msgid "Something went wrong while sending feedback. Please try again."
+msgstr ""
+
+#: includes/class-ime-plugin-deactivation.php:215
 msgid "Finding it confusing? let us know so that we can improve the interface"
 msgstr ""
 
-#: includes/class-ime-plugin-deactivation.php:212
+#: includes/class-ime-plugin-deactivation.php:218
 msgid "Can you let us know the reason for deactivation (Required)"
 msgstr ""
 
-#: includes/class-ime-plugin-deactivation.php:216
+#: includes/class-ime-plugin-deactivation.php:222
 msgid "Can you please let us know about the bug/issue in detail?"
 msgstr ""
 
-#: includes/class-ime-plugin-deactivation.php:219
+#: includes/class-ime-plugin-deactivation.php:225
 msgid "Can you please let us know which plugin you found helpful"
 msgstr ""
 
-#: includes/class-ime-plugin-deactivation.php:222
+#: includes/class-ime-plugin-deactivation.php:228
 msgid "Can you please let us know more about the feature you want"
 msgstr ""
 
-#: includes/class-ime-plugin-deactivation.php:225
+#: includes/class-ime-plugin-deactivation.php:231
 msgid "Can you please let us know more about your requirement"
 msgstr ""
 
-#: includes/class-ime-plugin-deactivation.php:228
-#: includes/class-ime-plugin-deactivation.php:272
+#: includes/class-ime-plugin-deactivation.php:234
+#: includes/class-ime-plugin-deactivation.php:278
 msgid "Write your query here"
 msgstr ""
 
-#: includes/class-ime-plugin-deactivation.php:255
+#: includes/class-ime-plugin-deactivation.php:261
 msgid "Quick Feedback"
 msgstr ""
 
-#: includes/class-ime-plugin-deactivation.php:259
+#: includes/class-ime-plugin-deactivation.php:265
 msgid "Could you please share why you are deactivating Import Meetup Events plugin ?"
 msgstr ""
 
-#: includes/class-ime-plugin-deactivation.php:276
+#: includes/class-ime-plugin-deactivation.php:282
 msgid "* By submitting this form, you will also be sending us your email address &amp; website URL."
 msgstr ""
 
@@ -151,7 +176,7 @@ msgid "Display Meetup events directly on your website no import, no authorizatio
 msgstr ""
 
 #: includes/class-import-meetup-events-admin.php:111
-#: includes/class-import-meetup-events-common.php:732
+#: includes/class-import-meetup-events-common.php:746
 msgid "Upgrade to PRO"
 msgstr ""
 
@@ -266,38 +291,38 @@ msgid "Meetup Import"
 msgstr ""
 
 #: includes/class-import-meetup-events-admin.php:230
-#: includes/class-import-meetup-events-common.php:1069
+#: includes/class-import-meetup-events-common.php:1083
 msgid "Dashboard"
 msgstr ""
 
 #: includes/class-import-meetup-events-admin.php:251
-#: includes/class-import-meetup-events-admin.php:410
+#: includes/class-import-meetup-events-admin.php:423
 msgid "Schedule Import"
 msgstr ""
 
 #: includes/class-import-meetup-events-admin.php:252
-#: includes/class-import-meetup-events-admin.php:591
+#: includes/class-import-meetup-events-admin.php:604
 msgid "Import History"
 msgstr ""
 
 #: includes/class-import-meetup-events-admin.php:253
 #: templates/admin/ime-dashboard.php:41
-#: templates/admin/ime-setup-wizard.php:23
+#: templates/admin/ime-setup-wizard.php:28
 msgid "Settings"
 msgstr ""
 
 #: includes/class-import-meetup-events-admin.php:254
-#: includes/class-import-meetup-events-admin.php:419
+#: includes/class-import-meetup-events-admin.php:432
 msgid "iCal Export"
 msgstr ""
 
 #: includes/class-import-meetup-events-admin.php:255
-#: includes/class-import-meetup-events-admin.php:422
+#: includes/class-import-meetup-events-admin.php:435
 msgid "Shortcodes"
 msgstr ""
 
 #: includes/class-import-meetup-events-admin.php:256
-#: includes/class-import-meetup-events-common.php:1099
+#: includes/class-import-meetup-events-common.php:1113
 msgid "Support"
 msgstr ""
 
@@ -309,182 +334,176 @@ msgstr ""
 msgid "<strong>Scheduled imports are paused.</strong> WP-Cron is currently disabled on your site, so Meetup scheduled imports will not run automatically. Please enable WP-Cron or set up a server cron job to keep imports running smoothly."
 msgstr ""
 
-#: includes/class-import-meetup-events-admin.php:407
+#: includes/class-import-meetup-events-admin.php:420
 #: includes/class-import-meetup-events-list-table.php:574
 msgid "Import"
 msgstr ""
 
-#: includes/class-import-meetup-events-admin.php:413
+#: includes/class-import-meetup-events-admin.php:426
 msgid "History"
 msgstr ""
 
-#: includes/class-import-meetup-events-admin.php:425
+#: includes/class-import-meetup-events-admin.php:438
 msgid "Support & Help"
 msgstr ""
 
-#: includes/class-import-meetup-events-admin.php:529
+#: includes/class-import-meetup-events-admin.php:542
 msgctxt "post type general name"
 msgid "Scheduled Import"
 msgstr ""
 
-#: includes/class-import-meetup-events-admin.php:530
+#: includes/class-import-meetup-events-admin.php:543
 msgctxt "post type singular name"
 msgid "Scheduled Import"
 msgstr ""
 
-#: includes/class-import-meetup-events-admin.php:531
+#: includes/class-import-meetup-events-admin.php:544
 msgctxt "admin menu"
 msgid "Scheduled Imports"
 msgstr ""
 
-#: includes/class-import-meetup-events-admin.php:532
+#: includes/class-import-meetup-events-admin.php:545
 msgctxt "add new on admin bar"
 msgid "Scheduled Import"
 msgstr ""
 
-#: includes/class-import-meetup-events-admin.php:533
-#: includes/class-import-meetup-events-admin.php:577
+#: includes/class-import-meetup-events-admin.php:546
+#: includes/class-import-meetup-events-admin.php:590
 msgctxt "book"
 msgid "Add New"
 msgstr ""
 
-#: includes/class-import-meetup-events-admin.php:534
+#: includes/class-import-meetup-events-admin.php:547
 msgid "Add New Import"
 msgstr ""
 
-#: includes/class-import-meetup-events-admin.php:535
+#: includes/class-import-meetup-events-admin.php:548
 msgid "New Import"
 msgstr ""
 
-#: includes/class-import-meetup-events-admin.php:536
+#: includes/class-import-meetup-events-admin.php:549
 msgid "Edit Import"
 msgstr ""
 
-#: includes/class-import-meetup-events-admin.php:537
+#: includes/class-import-meetup-events-admin.php:550
 msgid "View Import"
 msgstr ""
 
-#: includes/class-import-meetup-events-admin.php:538
+#: includes/class-import-meetup-events-admin.php:551
 msgid "All Scheduled Imports"
 msgstr ""
 
-#: includes/class-import-meetup-events-admin.php:539
+#: includes/class-import-meetup-events-admin.php:552
 msgid "Search Scheduled Imports"
 msgstr ""
 
-#: includes/class-import-meetup-events-admin.php:540
+#: includes/class-import-meetup-events-admin.php:553
 msgid "Parent Imports:"
 msgstr ""
 
-#: includes/class-import-meetup-events-admin.php:541
+#: includes/class-import-meetup-events-admin.php:554
 msgid "No Imports found."
 msgstr ""
 
-#: includes/class-import-meetup-events-admin.php:542
+#: includes/class-import-meetup-events-admin.php:555
 msgid "No Imports found in Trash."
 msgstr ""
 
-#: includes/class-import-meetup-events-admin.php:547
+#: includes/class-import-meetup-events-admin.php:560
 msgid "Scheduled Imports."
 msgstr ""
 
-#: includes/class-import-meetup-events-admin.php:573
+#: includes/class-import-meetup-events-admin.php:586
 msgctxt "post type general name"
 msgid "Import History"
 msgstr ""
 
-#: includes/class-import-meetup-events-admin.php:574
+#: includes/class-import-meetup-events-admin.php:587
 msgctxt "post type singular name"
 msgid "Import History"
 msgstr ""
 
-#: includes/class-import-meetup-events-admin.php:575
+#: includes/class-import-meetup-events-admin.php:588
 msgctxt "admin menu"
 msgid "Import History"
 msgstr ""
 
-#: includes/class-import-meetup-events-admin.php:576
+#: includes/class-import-meetup-events-admin.php:589
 msgctxt "add new on admin bar"
 msgid "Import History"
 msgstr ""
 
-#: includes/class-import-meetup-events-admin.php:578
+#: includes/class-import-meetup-events-admin.php:591
 #: includes/class-import-meetup-events-cpt.php:107
 msgid "Add New"
 msgstr ""
 
-#: includes/class-import-meetup-events-admin.php:579
+#: includes/class-import-meetup-events-admin.php:592
 msgid "New History"
 msgstr ""
 
-#: includes/class-import-meetup-events-admin.php:580
+#: includes/class-import-meetup-events-admin.php:593
 msgid "Edit History"
 msgstr ""
 
-#: includes/class-import-meetup-events-admin.php:581
+#: includes/class-import-meetup-events-admin.php:594
 msgid "View History"
 msgstr ""
 
-#: includes/class-import-meetup-events-admin.php:582
+#: includes/class-import-meetup-events-admin.php:595
 msgid "All Import History"
 msgstr ""
 
-#: includes/class-import-meetup-events-admin.php:583
+#: includes/class-import-meetup-events-admin.php:596
 msgid "Search History"
 msgstr ""
 
-#: includes/class-import-meetup-events-admin.php:584
+#: includes/class-import-meetup-events-admin.php:597
 msgid "Parent History:"
 msgstr ""
 
-#: includes/class-import-meetup-events-admin.php:585
+#: includes/class-import-meetup-events-admin.php:598
 msgid "No History found."
 msgstr ""
 
-#: includes/class-import-meetup-events-admin.php:586
+#: includes/class-import-meetup-events-admin.php:599
 msgid "No History found in Trash."
 msgstr ""
 
-#: includes/class-import-meetup-events-admin.php:623
+#: includes/class-import-meetup-events-admin.php:636
 #, php-format
 msgid " Rate %1$sImport Meetup Events%2$s %3$s"
 msgstr ""
 
-#: includes/class-import-meetup-events-admin.php:640
-#: includes/class-import-meetup-events-common.php:1183
+#: includes/class-import-meetup-events-admin.php:653
+#: includes/class-import-meetup-events-common.php:1197
 msgid "WP Event Aggregator"
 msgstr ""
 
-#: includes/class-import-meetup-events-admin.php:641
+#: includes/class-import-meetup-events-admin.php:654
 msgid "Import Facebook Events"
 msgstr ""
 
-#: includes/class-import-meetup-events-admin.php:642
-#: includes/class-import-meetup-events-common.php:1185
+#: includes/class-import-meetup-events-admin.php:655
+#: includes/class-import-meetup-events-common.php:1199
 msgid "Import Eventbrite Events"
 msgstr ""
 
-#: includes/class-import-meetup-events-admin.php:643
-#: includes/class-import-meetup-events-common.php:1182
+#: includes/class-import-meetup-events-admin.php:656
+#: includes/class-import-meetup-events-common.php:1196
 msgid "WP Bulk Delete"
 msgstr ""
 
-#: includes/class-import-meetup-events-admin.php:738
+#: includes/class-import-meetup-events-admin.php:751
 msgid "Authorized Successfully."
 msgstr ""
 
-#: includes/class-import-meetup-events-admin.php:740
+#: includes/class-import-meetup-events-admin.php:753
 msgid "Please insert Meetup Auth Key and Secret."
 msgstr ""
 
-#: includes/class-import-meetup-events-admin.php:742
+#: includes/class-import-meetup-events-admin.php:755
 msgid "Something went wrong during authorization. Please try again."
-msgstr ""
-
-#: includes/class-import-meetup-events-authorize.php:32
-#: includes/class-import-meetup-events-authorize.php:65
-#: includes/class-import-meetup-events-authorize.php:83
-msgid "You do not have sufficient permissions to perform this action."
 msgstr ""
 
 #: includes/class-import-meetup-events-authorize.php:50
@@ -503,80 +522,80 @@ msgstr ""
 msgid "Invalid or expired authorization state."
 msgstr ""
 
-#: includes/class-import-meetup-events-authorize.php:148
+#: includes/class-import-meetup-events-authorize.php:164
 msgid "You do not have access to doing this operation."
 msgstr ""
 
-#: includes/class-import-meetup-events-common.php:63
+#: includes/class-import-meetup-events-common.php:65
 msgid "Import into"
 msgstr ""
 
-#: includes/class-import-meetup-events-common.php:84
+#: includes/class-import-meetup-events-common.php:86
 msgid "Event Categories for Event Import"
 msgstr ""
 
-#: includes/class-import-meetup-events-common.php:91
+#: includes/class-import-meetup-events-common.php:93
 msgid "These categories are assign to imported event."
 msgstr ""
 
-#: includes/class-import-meetup-events-common.php:128
+#: includes/class-import-meetup-events-common.php:136
 msgid "Your current \"Import Meetup Event Pro\" add-on is not compatible with Free plugin. Please upgrade Pro to the latest version to work on event importing flawlessly."
 msgstr ""
 
-#: includes/class-import-meetup-events-common.php:238
+#: includes/class-import-meetup-events-common.php:252
 msgid "The Events Calendar"
 msgstr ""
 
-#: includes/class-import-meetup-events-common.php:243
+#: includes/class-import-meetup-events-common.php:257
 msgid "Events Manager"
 msgstr ""
 
-#: includes/class-import-meetup-events-common.php:248
+#: includes/class-import-meetup-events-common.php:262
 msgid "Event Organiser"
 msgstr ""
 
-#: includes/class-import-meetup-events-common.php:253
+#: includes/class-import-meetup-events-common.php:267
 msgid "EventON"
 msgstr ""
 
-#: includes/class-import-meetup-events-common.php:258
+#: includes/class-import-meetup-events-common.php:272
 msgid "EventPrime"
 msgstr ""
 
-#: includes/class-import-meetup-events-common.php:263
+#: includes/class-import-meetup-events-common.php:277
 msgid "All in one Event Calendar"
 msgstr ""
 
-#: includes/class-import-meetup-events-common.php:268
-#: includes/class-import-meetup-events-common.php:1188
+#: includes/class-import-meetup-events-common.php:282
+#: includes/class-import-meetup-events-common.php:1202
 msgid "Easy Events Calendar"
 msgstr ""
 
-#: includes/class-import-meetup-events-common.php:273
+#: includes/class-import-meetup-events-common.php:287
 msgid "My Calendar"
 msgstr ""
 
-#: includes/class-import-meetup-events-common.php:278
+#: includes/class-import-meetup-events-common.php:292
 msgid "GatherPress"
 msgstr ""
 
-#: includes/class-import-meetup-events-common.php:281
+#: includes/class-import-meetup-events-common.php:295
 #: includes/class-import-meetup-events-cpt.php:101
 #: includes/class-import-meetup-events-cpt.php:105
 msgid "Meetup Events"
 msgstr ""
 
-#: includes/class-import-meetup-events-common.php:314
+#: includes/class-import-meetup-events-common.php:328
 msgid "Invalid image URL"
 msgstr ""
 
-#: includes/class-import-meetup-events-common.php:412
+#: includes/class-import-meetup-events-common.php:426
 msgid "Event(s) are imported successfully."
 msgstr ""
 
 #. translators: %d: Number of events created.
 #. translators: %d: Number of events Created.
-#: includes/class-import-meetup-events-common.php:415
+#: includes/class-import-meetup-events-common.php:429
 #: includes/class-import-meetup-events-list-table.php:110
 #: includes/class-import-meetup-events-list-table.php:331
 #: includes/class-import-meetup-events-list-table.php:533
@@ -585,7 +604,7 @@ msgid "%d Created"
 msgstr ""
 
 #. translators: %d: Number of events Updated.
-#: includes/class-import-meetup-events-common.php:419
+#: includes/class-import-meetup-events-common.php:433
 #: includes/class-import-meetup-events-list-table.php:114
 #: includes/class-import-meetup-events-list-table.php:335
 #: includes/class-import-meetup-events-list-table.php:537
@@ -594,89 +613,89 @@ msgid "%d Updated"
 msgstr ""
 
 #. translators: %d: Number of events Skipped.
-#: includes/class-import-meetup-events-common.php:423
+#: includes/class-import-meetup-events-common.php:437
 #, php-format
 msgid "%d Skipped (Already exists)"
 msgstr ""
 
 #. translators: %d: Number of events creaSkippedted.
-#: includes/class-import-meetup-events-common.php:427
+#: includes/class-import-meetup-events-common.php:441
 #, php-format
 msgid "%d Skipped (Already exists in Trash )"
 msgstr ""
 
-#: includes/class-import-meetup-events-common.php:524
+#: includes/class-import-meetup-events-common.php:538
 msgid "Once Hourly"
 msgstr ""
 
-#: includes/class-import-meetup-events-common.php:527
+#: includes/class-import-meetup-events-common.php:541
 msgid "Twice Daily"
 msgstr ""
 
-#: includes/class-import-meetup-events-common.php:530
+#: includes/class-import-meetup-events-common.php:544
 msgid "Once Daily"
 msgstr ""
 
-#: includes/class-import-meetup-events-common.php:533
+#: includes/class-import-meetup-events-common.php:547
 msgid "Once Weekly"
 msgstr ""
 
-#: includes/class-import-meetup-events-common.php:536
+#: includes/class-import-meetup-events-common.php:550
 msgid "Once a Month"
 msgstr ""
 
-#: includes/class-import-meetup-events-common.php:551
+#: includes/class-import-meetup-events-common.php:565
 msgid "One-time Import"
 msgstr ""
 
-#: includes/class-import-meetup-events-common.php:552
+#: includes/class-import-meetup-events-common.php:566
 msgid "Scheduled Import"
 msgstr ""
 
-#: includes/class-import-meetup-events-common.php:607
+#: includes/class-import-meetup-events-common.php:621
 msgid "Status"
 msgstr ""
 
-#: includes/class-import-meetup-events-common.php:613
+#: includes/class-import-meetup-events-common.php:627
 #: templates/admin/import-meetup-events-ical-export.php:64
 msgid "Published"
 msgstr ""
 
-#: includes/class-import-meetup-events-common.php:616
+#: includes/class-import-meetup-events-common.php:630
 #: templates/admin/import-meetup-events-ical-export.php:67
 msgid "Pending"
 msgstr ""
 
-#: includes/class-import-meetup-events-common.php:619
+#: includes/class-import-meetup-events-common.php:633
 #: templates/admin/import-meetup-events-ical-export.php:66
 msgid "Draft"
 msgstr ""
 
-#: includes/class-import-meetup-events-common.php:732
+#: includes/class-import-meetup-events-common.php:746
 msgid "Available in Pro version."
 msgstr ""
 
-#: includes/class-import-meetup-events-common.php:1097
+#: includes/class-import-meetup-events-common.php:1111
 msgid "Made with ♥ by the Xylus Themes"
 msgstr ""
 
-#: includes/class-import-meetup-events-common.php:1103
+#: includes/class-import-meetup-events-common.php:1117
 msgid "Free Plugins"
 msgstr ""
 
-#: includes/class-import-meetup-events-common.php:1184
+#: includes/class-import-meetup-events-common.php:1198
 msgid "Import Social Events"
 msgstr ""
 
-#: includes/class-import-meetup-events-common.php:1186
+#: includes/class-import-meetup-events-common.php:1200
 msgid "Event Schema / Structured Data"
 msgstr ""
 
-#: includes/class-import-meetup-events-common.php:1187
+#: includes/class-import-meetup-events-common.php:1201
 msgid "WP Smart Import : Import any XML File to WordPress"
 msgstr ""
 
-#: includes/class-import-meetup-events-common.php:1189
+#: includes/class-import-meetup-events-common.php:1203
 msgid "XT Feed for LinkedIn"
 msgstr ""
 
@@ -786,7 +805,7 @@ msgstr ""
 
 #: includes/class-import-meetup-events-cpt.php:168
 #: includes/class-import-meetup-events-cpt.php:170
-#: templates/event-meta.php:79
+#: templates/event-meta.php:82
 msgid "Event Category"
 msgstr ""
 
@@ -824,7 +843,7 @@ msgstr ""
 
 #: includes/class-import-meetup-events-cpt.php:203
 #: includes/class-import-meetup-events-cpt.php:205
-#: templates/event-meta.php:86
+#: templates/event-meta.php:89
 msgid "Event Tags"
 msgstr ""
 
@@ -886,7 +905,7 @@ msgid "Events Details"
 msgstr ""
 
 #: includes/class-import-meetup-events-cpt.php:256
-#: templates/event-meta.php:155
+#: templates/event-meta.php:159
 msgid "Venue"
 msgstr ""
 
@@ -920,7 +939,7 @@ msgstr ""
 
 #: includes/class-import-meetup-events-cpt.php:264
 #: includes/class-import-meetup-events-cpt.php:268
-#: templates/event-meta.php:122
+#: templates/event-meta.php:126
 msgid "Website"
 msgstr ""
 
@@ -929,12 +948,12 @@ msgid "Organizer Name"
 msgstr ""
 
 #: includes/class-import-meetup-events-cpt.php:266
-#: templates/event-meta.php:113
+#: templates/event-meta.php:117
 msgid "Email"
 msgstr ""
 
 #: includes/class-import-meetup-events-cpt.php:267
-#: templates/event-meta.php:117
+#: templates/event-meta.php:121
 msgid "Phone"
 msgstr ""
 
@@ -966,11 +985,19 @@ msgstr ""
 msgid "Event Source Link"
 msgstr ""
 
-#: includes/class-import-meetup-events-cpt.php:501
+#: includes/class-import-meetup-events-cpt.php:518
 msgid "Event Date"
 msgstr ""
 
-#: includes/class-import-meetup-events-cpt.php:929
+#: includes/class-import-meetup-events-cpt.php:922
+msgid "Next Events »"
+msgstr ""
+
+#: includes/class-import-meetup-events-cpt.php:927
+msgid "« Previous Events"
+msgstr ""
+
+#: includes/class-import-meetup-events-cpt.php:951
 msgid "There are no upcoming Events at this time."
 msgstr ""
 
@@ -1103,54 +1130,54 @@ msgstr ""
 msgid "Shortcode"
 msgstr ""
 
-#: includes/class-import-meetup-events-manage-import.php:42
+#: includes/class-import-meetup-events-manage-import.php:45
 msgid "Please provide an import plugin for Event import."
 msgstr ""
 
-#: includes/class-import-meetup-events-manage-import.php:69
+#: includes/class-import-meetup-events-manage-import.php:78
 msgid "Google Maps API Key has been saved successfully."
 msgstr ""
 
-#: includes/class-import-meetup-events-manage-import.php:71
-#: includes/class-import-meetup-events-manage-import.php:90
+#: includes/class-import-meetup-events-manage-import.php:80
+#: includes/class-import-meetup-events-manage-import.php:149
 msgid "Something went wrong! please try again."
 msgstr ""
 
-#: includes/class-import-meetup-events-manage-import.php:88
+#: includes/class-import-meetup-events-manage-import.php:147
 msgid "Import settings has been saved successfully."
 msgstr ""
 
-#: includes/class-import-meetup-events-manage-import.php:224
+#: includes/class-import-meetup-events-manage-import.php:305
 msgid "Please provide valid Meetup group URL."
 msgstr ""
 
-#: includes/class-import-meetup-events-manage-import.php:246
+#: includes/class-import-meetup-events-manage-import.php:327
 msgid "Scheduled import deleted successfully."
 msgstr ""
 
-#: includes/class-import-meetup-events-manage-import.php:250
-#: includes/class-import-meetup-events-manage-import.php:266
+#: includes/class-import-meetup-events-manage-import.php:331
+#: includes/class-import-meetup-events-manage-import.php:347
 msgid "Scheduled imports are deleted successfully."
 msgstr ""
 
-#: includes/class-import-meetup-events-manage-import.php:254
+#: includes/class-import-meetup-events-manage-import.php:335
 msgid "Scheduled import has been run successfully."
 msgstr ""
 
-#: includes/class-import-meetup-events-manage-import.php:258
+#: includes/class-import-meetup-events-manage-import.php:339
 msgid "Import history deleted successfully."
 msgstr ""
 
-#: includes/class-import-meetup-events-manage-import.php:262
+#: includes/class-import-meetup-events-manage-import.php:343
 msgid "Import histories are deleted successfully."
 msgstr ""
 
 #: includes/class-import-meetup-events-meetup.php:54
-#: includes/class-import-meetup-events-meetup.php:337
+#: includes/class-import-meetup-events-meetup.php:348
 msgid "Please insert \"Meetup API key\" Or OAuth key and secret in settings."
 msgstr ""
 
-#: includes/class-import-meetup-events-meetup.php:149
+#: includes/class-import-meetup-events-meetup.php:158
 msgid "Please insert valid Meetup Event ID."
 msgstr ""
 
@@ -1211,19 +1238,19 @@ msgstr ""
 msgid "Version"
 msgstr ""
 
-#: templates/admin/ime-setup-wizard.php:2
+#: templates/admin/ime-setup-wizard.php:7
 msgid "Import Meetup Event"
 msgstr ""
 
-#: templates/admin/ime-setup-wizard.php:8
+#: templates/admin/ime-setup-wizard.php:13
 msgid "Getting Started Video"
 msgstr ""
 
-#: templates/admin/ime-setup-wizard.php:17
+#: templates/admin/ime-setup-wizard.php:22
 msgid "Add Event"
 msgstr ""
 
-#: templates/admin/ime-setup-wizard.php:33
+#: templates/admin/ime-setup-wizard.php:38
 msgid "Back to WordPress Dashboard"
 msgstr ""
 
@@ -1256,12 +1283,12 @@ msgid "Date range"
 msgstr ""
 
 #: templates/admin/import-meetup-events-ical-export.php:48
-#: templates/event-meta.php:54
+#: templates/event-meta.php:57
 msgid "Start"
 msgstr ""
 
 #: templates/admin/import-meetup-events-ical-export.php:51
-#: templates/event-meta.php:57
+#: templates/event-meta.php:60
 msgid "End"
 msgstr ""
 
@@ -1326,7 +1353,7 @@ msgid "General Settings"
 msgstr ""
 
 #: templates/admin/import-meetup-events-settings.php:32
-#: templates/admin/import-meetup-events-settings.php:445
+#: templates/admin/import-meetup-events-settings.php:484
 msgid "Google Maps API"
 msgstr ""
 
@@ -1553,47 +1580,67 @@ msgid "Slug for the event."
 msgstr ""
 
 #: templates/admin/import-meetup-events-settings.php:407
-msgid "Event Display Time Format"
-msgstr ""
-
-#: templates/admin/import-meetup-events-settings.php:414
-msgid "12 Hours"
+msgid "Display Organizer Email"
 msgstr ""
 
 #: templates/admin/import-meetup-events-settings.php:415
+msgid "Check to display organizer email on the front-end event details page."
+msgstr ""
+
+#: templates/admin/import-meetup-events-settings.php:422
+msgid "Event Display Time Format"
+msgstr ""
+
+#: templates/admin/import-meetup-events-settings.php:429
+msgid "12 Hours"
+msgstr ""
+
+#: templates/admin/import-meetup-events-settings.php:430
 msgid "24 Hours"
 msgstr ""
 
-#: templates/admin/import-meetup-events-settings.php:416
+#: templates/admin/import-meetup-events-settings.php:431
 msgid "WordPress Default"
 msgstr ""
 
-#: templates/admin/import-meetup-events-settings.php:419
+#: templates/admin/import-meetup-events-settings.php:434
 msgid "Choose event display time format for front-end."
 msgstr ""
 
-#: templates/admin/import-meetup-events-settings.php:427
-#: templates/admin/import-meetup-events-settings.php:470
-msgid "Save Settings"
+#: templates/admin/import-meetup-events-settings.php:441
+msgid "Delete Import Meetup Events data on Uninstall"
 msgstr ""
 
-#: templates/admin/import-meetup-events-settings.php:449
-msgid "Check Google Maps Key"
+#: templates/admin/import-meetup-events-settings.php:451
+msgid "Delete Settings & Configuration (plugin options, OAuth tokens, scheduled imports, and import history)"
 msgstr ""
 
 #: templates/admin/import-meetup-events-settings.php:457
+msgid "Delete Imported Events (only Meetup Events post type created by this plugin, not third-party calendar plugins)"
+msgstr ""
+
+#: templates/admin/import-meetup-events-settings.php:466
+#: templates/admin/import-meetup-events-settings.php:509
+msgid "Save Settings"
+msgstr ""
+
+#: templates/admin/import-meetup-events-settings.php:488
+msgid "Check Google Maps Key"
+msgstr ""
+
+#: templates/admin/import-meetup-events-settings.php:496
 msgid "Google maps API Key (Required)"
 msgstr ""
 
-#: templates/admin/import-meetup-events-settings.php:458
+#: templates/admin/import-meetup-events-settings.php:497
 msgid "How to get an API Key"
 msgstr ""
 
-#: templates/admin/import-meetup-events-settings.php:459
+#: templates/admin/import-meetup-events-settings.php:498
 msgid "Find out more about API Key restrictions"
 msgstr ""
 
-#: templates/admin/import-meetup-events-settings.php:489
+#: templates/admin/import-meetup-events-settings.php:528
 msgid "Here"
 msgstr ""
 
@@ -1778,22 +1825,22 @@ msgstr ""
 msgid "Import Event"
 msgstr ""
 
-#: templates/event-meta.php:36
+#: templates/event-meta.php:39
 msgid "Details"
 msgstr ""
 
-#: templates/event-meta.php:41
+#: templates/event-meta.php:44
 msgid "Date"
 msgstr ""
 
-#: templates/event-meta.php:44
+#: templates/event-meta.php:47
 msgid "Time"
 msgstr ""
 
-#: templates/event-meta.php:93
+#: templates/event-meta.php:96
 msgid "Click to Register"
 msgstr ""
 
-#: templates/event-meta.php:109
+#: templates/event-meta.php:113
 msgid "Organizer"
 msgstr ""

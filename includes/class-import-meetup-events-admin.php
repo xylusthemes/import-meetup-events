@@ -307,10 +307,23 @@ class Import_Meetup_Events_Admin {
 	 * @return void
 	 */
 	function enqueue_admin_scripts( $hook ) {
+		$is_plugin_screen = in_array( $hook, array( 'toplevel_page_meetup_import', 'admin_page_ime_meetup_feed_upgrade' ), true );
+		$is_event_editor  = in_array( $hook, array( 'post.php', 'post-new.php' ), true ) && 'meetup_events' === get_post_type();
+
+		if ( ! $is_plugin_screen && ! $is_event_editor ) {
+			return;
+		}
 
 		$js_dir  = IME_PLUGIN_URL . 'assets/js/';
 		wp_register_script( 'import-meetup-events', $js_dir . 'import-meetup-events-admin.js', array('jquery', 'jquery-ui-core', 'jquery-ui-datepicker', 'wp-color-picker'), IME_VERSION, true );
-		// wp_localize_script( 'import-meetup-events', 'imeImport', array( 'ajax_url' => admin_url('admin-ajax.php'), 'nonce'    => $nonce, ) );
+		wp_localize_script(
+			'import-meetup-events',
+			'imeImport',
+			array(
+				'ajax_url' => admin_url( 'admin-ajax.php' ),
+				'nonce'    => wp_create_nonce( 'ime_admin_ajax_nonce' ),
+			)
+		);
 		wp_enqueue_script( 'import-meetup-events' );
 
 		
@@ -780,8 +793,11 @@ class Import_Meetup_Events_Admin {
 	 * re-create if the past event cron is delete
 	 */
 	public function ime_check_delete_pst_event_as_status() {
+		if ( ! is_admin() || wp_doing_ajax() || ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
 
-	if ( ! class_exists( 'ActionScheduler' ) ) {
+		if ( ! class_exists( 'ActionScheduler' ) ) {
 			return;
 		}
 

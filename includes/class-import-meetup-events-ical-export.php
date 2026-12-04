@@ -361,9 +361,23 @@ class Import_Meetup_Events_Ical_Export {
 		$lines  = preg_split( "/\r\n|\r|\n/", $ics );
 
 		foreach ( $lines as $line ) {
-			while ( strlen( $line ) > 75 ) {
-				$folded[] = substr( $line, 0, 75 );
-				$line     = ' ' . substr( $line, 75 );
+			$line_length = strlen( $line );
+			while ( $line_length > 75 ) {
+				if ( function_exists( 'mb_strcut' ) ) {
+					$chunk = mb_strcut( $line, 0, 75, 'UTF-8' );
+				} else {
+					$cut = 75;
+					while ( $cut > 0 && ( ord( $line[ $cut ] ) & 0xC0 ) === 0x80 ) {
+						$cut--;
+					}
+					$chunk = ( $cut > 0 ) ? substr( $line, 0, $cut ) : substr( $line, 0, 75 );
+				}
+				if ( '' === $chunk ) {
+					$chunk = substr( $line, 0, 75 );
+				}
+				$folded[]    = $chunk;
+				$line        = ' ' . substr( $line, strlen( $chunk ) );
+				$line_length = strlen( $line );
 			}
 
 			$folded[] = $line;

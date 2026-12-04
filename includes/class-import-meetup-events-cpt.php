@@ -244,7 +244,7 @@ class Import_Meetup_Events_Cpt {
 	public function render_event_meta_boxes( $post ) {
 
 		// Use nonce for verification
-		wp_nonce_field( IME_PLUGIN_DIR, 'ime_event_metabox_nonce' );
+		wp_nonce_field( 'ime_save_event_meta', 'ime_event_metabox_nonce' );
 		$start_hour     = get_post_meta( $post->ID, 'event_start_hour', true );
 		$start_minute   = get_post_meta( $post->ID, 'event_start_minute', true );
 		$start_meridian = get_post_meta( $post->ID, 'event_start_meridian', true );
@@ -272,10 +272,10 @@ class Import_Meetup_Events_Cpt {
 		?>
 
 		<div class="ime_form_section">
-			<h3><?php esc_attr_e( 'Time & Date', 'import-meetup-events' ); ?></h3>
+			<h3><?php esc_html_e( 'Time & Date', 'import-meetup-events' ); ?></h3>
 			<hr>
 			<div class="ime_form_row">
-				<label for="event_start_date"><?php esc_attr_e( 'Start Date & Time', 'import-meetup-events' ); ?>:</label>
+				<label for="event_start_date"><?php esc_html_e( 'Start Date & Time', 'import-meetup-events' ); ?>:</label>
 				<div class="ime_form_input_group">
 					<input type="text" name="event_start_date" class="xt_datepicker" id="event_start_date" value="<?php echo esc_attr( get_post_meta( $post->ID, 'event_start_date', true ) ); ?>" /> @ 
 					<?php
@@ -287,7 +287,7 @@ class Import_Meetup_Events_Cpt {
 			</div>
 
 			<div class="ime_form_row">
-				<label for="event_end_date"><?php esc_attr_e( 'End Date & Time', 'import-meetup-events' ); ?>:</label>
+				<label for="event_end_date"><?php esc_html_e( 'End Date & Time', 'import-meetup-events' ); ?>:</label>
 				<div class="ime_form_input_group">
 					<input type="text" name="event_end_date" class="xt_datepicker" id="event_end_date" value="<?php echo esc_attr( get_post_meta( $post->ID, 'event_end_date', true ) ); ?>" /> @ 
 					<?php
@@ -300,7 +300,7 @@ class Import_Meetup_Events_Cpt {
 		</div>
 
 		<div class="ime_form_section">
-			<h3><?php esc_attr_e( 'Location Details', 'import-meetup-events' ); ?></h3>
+			<h3><?php esc_html_e( 'Location Details', 'import-meetup-events' ); ?></h3>
 			<hr>
 			<?php
 			foreach ( [ 'venue_name', 'venue_address', 'venue_city', 'venue_state', 'venue_country', 'venue_zipcode', 'venue_lat', 'venue_lon', 'venue_url' ] as $field ) {
@@ -317,7 +317,7 @@ class Import_Meetup_Events_Cpt {
 		</div>
 
 		<div class="ime_form_section">
-			<h3><?php esc_attr_e( 'Organizer Details', 'import-meetup-events' ); ?></h3>
+			<h3><?php esc_html_e( 'Organizer Details', 'import-meetup-events' ); ?></h3>
 			<hr>
 			<?php
 			foreach ( [ 'organizer_name', 'organizer_email', 'organizer_phone', 'organizer_url' ] as $field ) {
@@ -335,7 +335,7 @@ class Import_Meetup_Events_Cpt {
 		</div>
 		
 		<div class="ime_form_section">
-			<h3><?php esc_attr_e( 'Event Source Link', 'import-meetup-events' ); ?></h3>
+			<h3><?php esc_html_e( 'Event Source Link', 'import-meetup-events' ); ?></h3>
 			<hr>
 			<div class="ime_form_row">
 				<label for="ime_event_link"><?php echo esc_html( $fields['ime_event_link'] ); ?>:</label>
@@ -406,7 +406,11 @@ class Import_Meetup_Events_Cpt {
 	{
 
 		// Verify the nonce before proceeding.
-		if ( !isset( $_POST['ime_event_metabox_nonce'] ) || !wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['ime_event_metabox_nonce'] ) ) , IME_PLUGIN_DIR ) ){
+		if ( ! isset( $_POST['ime_event_metabox_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['ime_event_metabox_nonce'] ) ), 'ime_save_event_meta' ) ) {
+			return $post_id;
+		}
+
+		if ( wp_is_post_revision( $post_id ) ) {
 			return $post_id;
 		}
 
@@ -426,14 +430,25 @@ class Import_Meetup_Events_Cpt {
 		}
 
 		// Event Date & time Details
+		$allowed_hours        = array( '01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12' );
+		$allowed_minutes      = array( '00', '05', '10', '15', '20', '25', '30', '35', '40', '45', '50', '55' );
+		$allowed_meridians    = array( 'am', 'pm' );
+
 		$event_start_date     = isset( $_POST['event_start_date'] ) ? sanitize_text_field( wp_unslash( $_POST['event_start_date'] ) ) : '';
 		$event_end_date       = isset( $_POST['event_end_date'] ) ? sanitize_text_field( wp_unslash( $_POST['event_end_date'] ) ) : '';
-		$event_start_hour     = isset( $_POST['event_start_hour'] ) ? sanitize_text_field(wp_unslash( $_POST['event_start_hour'] ) ) : '';
-		$event_start_minute   = isset( $_POST['event_start_minute'] ) ? sanitize_text_field( wp_unslash( $_POST['event_start_minute'] ) ) : '';
-		$event_start_meridian = isset( $_POST['event_start_meridian'] ) ? sanitize_text_field( wp_unslash( $_POST['event_start_meridian'] ) ) : '';
-		$event_end_hour       = isset( $_POST['event_end_hour'] ) ? sanitize_text_field( wp_unslash( $_POST['event_end_hour'] ) ) : '';
-		$event_end_minute     = isset( $_POST['event_end_minute'] ) ? sanitize_text_field( wp_unslash( $_POST['event_end_minute'] ) ) : '';
-		$event_end_meridian   = isset( $_POST['event_end_meridian'] ) ? sanitize_text_field( wp_unslash( $_POST['event_end_meridian'] ) ) : '';
+		$raw_start_hour       = isset( $_POST['event_start_hour'] ) ? sanitize_text_field( wp_unslash( $_POST['event_start_hour'] ) ) : '';
+		$raw_start_minute     = isset( $_POST['event_start_minute'] ) ? sanitize_text_field( wp_unslash( $_POST['event_start_minute'] ) ) : '';
+		$raw_start_meridian   = isset( $_POST['event_start_meridian'] ) ? strtolower( sanitize_text_field( wp_unslash( $_POST['event_start_meridian'] ) ) ) : '';
+		$raw_end_hour         = isset( $_POST['event_end_hour'] ) ? sanitize_text_field( wp_unslash( $_POST['event_end_hour'] ) ) : '';
+		$raw_end_minute       = isset( $_POST['event_end_minute'] ) ? sanitize_text_field( wp_unslash( $_POST['event_end_minute'] ) ) : '';
+		$raw_end_meridian     = isset( $_POST['event_end_meridian'] ) ? strtolower( sanitize_text_field( wp_unslash( $_POST['event_end_meridian'] ) ) ) : '';
+
+		$event_start_hour     = in_array( $raw_start_hour, $allowed_hours, true ) ? $raw_start_hour : '12';
+		$event_start_minute   = in_array( $raw_start_minute, $allowed_minutes, true ) ? $raw_start_minute : '00';
+		$event_start_meridian = in_array( $raw_start_meridian, $allowed_meridians, true ) ? $raw_start_meridian : 'am';
+		$event_end_hour       = in_array( $raw_end_hour, $allowed_hours, true ) ? $raw_end_hour : '12';
+		$event_end_minute     = in_array( $raw_end_minute, $allowed_minutes, true ) ? $raw_end_minute : '00';
+		$event_end_meridian   = in_array( $raw_end_meridian, $allowed_meridians, true ) ? $raw_end_meridian : 'am';
 
 		$start_time = $event_start_date.' '.$event_start_hour.':'.$event_start_minute.' '.$event_start_meridian;
 		$end_time = $event_end_date.' '.$event_end_hour.':'.$event_end_minute.' '.$event_end_meridian;
@@ -447,18 +462,20 @@ class Import_Meetup_Events_Cpt {
 		$venue_state   = isset( $_POST['venue_state'] ) ? sanitize_text_field( wp_unslash( $_POST['venue_state'] ) ) : '';
 		$venue_country = isset( $_POST['venue_country'] ) ? sanitize_text_field( wp_unslash( $_POST['venue_country'] ) ) : '';
 		$venue_zipcode = isset( $_POST['venue_zipcode'] ) ? sanitize_text_field( wp_unslash( $_POST['venue_zipcode'] ) ) : '';
-		$venue_lat     = isset( $_POST['venue_lat'] ) ? sanitize_text_field( wp_unslash( $_POST['venue_lat'] ) ) : '';
-		$venue_lon     = isset( $_POST['venue_lon'] ) ? sanitize_text_field( wp_unslash( $_POST['venue_lon'] ) ) : '';
-		$venue_url     = isset( $_POST['venue_url'] ) ? esc_url( wp_unslash( $_POST['venue_url'] ) ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+		$raw_lat       = isset( $_POST['venue_lat'] ) ? sanitize_text_field( wp_unslash( $_POST['venue_lat'] ) ) : '';
+		$raw_lon       = isset( $_POST['venue_lon'] ) ? sanitize_text_field( wp_unslash( $_POST['venue_lon'] ) ) : '';
+		$venue_lat     = ( '' !== $raw_lat && is_numeric( $raw_lat ) ) ? (string) (float) $raw_lat : '';
+		$venue_lon     = ( '' !== $raw_lon && is_numeric( $raw_lon ) ) ? (string) (float) $raw_lon : '';
+		$venue_url     = isset( $_POST['venue_url'] ) ? esc_url_raw( wp_unslash( $_POST['venue_url'] ) ) : '';
 
 		// Oraganizer Deatails
 		$organizer_name  = isset( $_POST['organizer_name'] ) ? sanitize_text_field( wp_unslash( $_POST['organizer_name'] ) ) : '';
-		$organizer_email = isset( $_POST['organizer_email'] ) ? sanitize_text_field( wp_unslash( $_POST['organizer_email'] ) ) : '';
+		$organizer_email = isset( $_POST['organizer_email'] ) ? sanitize_email( wp_unslash( $_POST['organizer_email'] ) ) : '';
 		$organizer_phone = isset( $_POST['organizer_phone'] ) ? sanitize_text_field( wp_unslash( $_POST['organizer_phone'] ) ) : '';
-		$organizer_url   = isset( $_POST['organizer_url'] ) ? esc_url( wp_unslash(  $_POST['organizer_url'] ) ) : '';  // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+		$organizer_url   = isset( $_POST['organizer_url'] ) ? esc_url_raw( wp_unslash( $_POST['organizer_url'] ) ) : '';
 
 		// Event Source Link
-		$ime_event_link   = isset( $_POST['ime_event_link'] ) ? esc_url( wp_unslash( $_POST['ime_event_link'] ) ) : '';  // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+		$ime_event_link  = isset( $_POST['ime_event_link'] ) ? esc_url_raw( wp_unslash( $_POST['ime_event_link'] ) ) : '';
 
 		// Save Event Data
 		// Date & Time
@@ -608,8 +625,9 @@ class Import_Meetup_Events_Cpt {
 		//[meetup_events layout="style2" col='2' posts_per_page='12' category="cat1,cat2" past_events="yes" order="desc" orderby="" start_date="" end_date="" ]
 		$atts = (array) $atts;
 		/* integers */
-		$atts['paged']          = isset($atts['paged']) ? absint($atts['paged']) : 1;
-		$atts['posts_per_page'] = isset($atts['posts_per_page']) ? absint($atts['posts_per_page']) : '';
+		$max_posts_per_page     = max( 1, absint( apply_filters( 'ime_max_posts_per_page', 100 ) ) );
+		$atts['paged']          = isset( $atts['paged'] ) ? min( 1000, max( 1, absint( $atts['paged'] ) ) ) : 1;
+		$atts['posts_per_page'] = ( isset( $atts['posts_per_page'] ) && '' !== $atts['posts_per_page'] ) ? min( $max_posts_per_page, max( 1, absint( $atts['posts_per_page'] ) ) ) : '';
 		$atts['col']            = isset($atts['col']) ? absint($atts['col']) : '2';
 
 		/* yes/no flags */
@@ -862,10 +880,14 @@ class Import_Meetup_Events_Cpt {
 			$paged = $curr_paged;
 		}
 		$ime_options = get_option( IME_OPTIONS );
-		$accent_color = isset( $ime_options['accent_color'] ) ? esc_attr( $ime_options['accent_color'] ) : '#039ED7';
-		$direct_link = isset($ime_options['direct_link']) ?  esc_attr( $ime_options['direct_link'] ) : 'no';
+		$raw_accent_color = isset( $ime_options['accent_color'] ) ? sanitize_hex_color( $ime_options['accent_color'] ) : '';
+		$accent_color     = $raw_accent_color ? $raw_accent_color : '#039ED7';
+		$direct_link      = isset($ime_options['direct_link']) ?  esc_attr( $ime_options['direct_link'] ) : 'no';
 		if (!ime_is_pro()) {
 			$direct_link = 'no';
+		}
+		if ( 'yes' === $atts['ajaxpagi'] && function_exists( 'run_import_meetup_events' ) ) {
+			run_import_meetup_events()->ime_enqueue_script();
 		}
 		ob_start();
 		$classes = 'ime_archive row_grid';
@@ -897,12 +919,12 @@ class Import_Meetup_Events_Cpt {
 							<nav class="prev-next-posts">
 								<div class="prev-posts-link alignright">
 									<?php if( $paged < $meetup_events->max_num_pages ) : ?>
-										<a href="#" class="ime-next-page" data-page="<?php echo $paged + 1; ?>"><?php esc_attr_e( 'Next Events &raquo;' ); ?></a>
+										<a href="#" class="ime-next-page" data-page="<?php echo absint( $paged + 1 ); ?>"><?php echo esc_html__( 'Next Events »', 'import-meetup-events' ); ?></a>
 									<?php endif; ?>
 								</div>
 								<div class="next-posts-link alignleft">
 									<?php if( $paged > 1 ) : ?>
-										<a href="#" class="ime-prev-page" data-page="<?php echo $paged - 1; ?>"><?php esc_attr_e( '&laquo; Previous Events' ); ?></a>
+										<a href="#" class="ime-prev-page" data-page="<?php echo absint( max( 1, $paged - 1 ) ); ?>"><?php echo esc_html__( '« Previous Events', 'import-meetup-events' ); ?></a>
 									<?php endif; ?>
 								</div>
 							</nav>

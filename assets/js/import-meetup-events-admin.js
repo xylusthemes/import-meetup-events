@@ -50,6 +50,7 @@
             var event_plugin = jQuery(this).val();
             var data = {
                 'action': 'ime_render_terms_by_plugin',
+                'nonce': (typeof imeImport !== 'undefined' && imeImport.nonce) ? imeImport.nonce : '',
                 'event_plugin': event_plugin
             };
 

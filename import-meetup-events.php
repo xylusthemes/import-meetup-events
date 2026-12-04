@@ -4,6 +4,10 @@
  * Plugin URI:        https://xylusthemes.com/plugins/import-meetup-events/
  * Description:       Import Meetup Events allows you to import Meetup (meetup.com) events into your WordPress site effortlessly.
  * Version:           1.7.8
+ * Requires at least: 5.0
+ * Requires PHP:      7.4
+ * Requires at least: 5.0
+ * Requires PHP:      7.4
  * Author:            xylus
  * Author URI:        http://xylusthemes.com/
  * License:           GPL-2.0+
@@ -56,7 +60,6 @@ if (!class_exists('Import_Meetup_Events')):
 
                 add_action( 'plugins_loaded', array( self::$instance, 'load_authorize_class' ), 20 );
                 add_action( 'wp_enqueue_scripts', array( self::$instance, 'ime_enqueue_style' ) );
-                add_action( 'wp_enqueue_scripts', array( self::$instance, 'ime_enqueue_script' ) );
                 add_filter( 'plugin_action_links_' . plugin_basename(__FILE__), array( self::$instance, 'ime_setting_doc_links' ) );
 
                 self::$instance->includes();
@@ -275,7 +278,6 @@ if (!class_exists('Import_Meetup_Events')):
 		 * @return void
 		 */
 		public function ime_enqueue_script() {
-			// enqueue script here.
 			$js_dir = IME_PLUGIN_URL . 'assets/js/';
 			wp_enqueue_script( 'ime-ajax-pagi', $js_dir . 'ime-ajax-pagi.js', array( 'jquery' ), IME_VERSION, true );
 			wp_localize_script( 'ime-ajax-pagi', 'ime_ajax', array(

@@ -1,7 +1,10 @@
 <?php
 /**
  * The template for displaying all single Event meta
- */	
+ */
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 global $ime_events;
 
 if( $event_id == '' ){
@@ -39,23 +42,23 @@ if($time_format == '12hours' ){
 		if( gmdate( 'Y-m-d', strtotime( $start_date_str ) ) == gmdate( 'Y-m-d', strtotime( $end_date_str ) ) ){
 			?>
 			<strong><?php esc_html_e( 'Date','import-meetup-events' ); ?>:</strong>
-			<p><?php echo esc_attr( $start_date_formated ); ?></p>
+			<p><?php echo esc_html( $start_date_formated ); ?></p>
 
 			<strong><?php esc_html_e( 'Time','import-meetup-events' ); ?>:</strong>
 			<p><?php if( $start_time != $end_time ){ 
-					echo esc_attr( $start_time . ' - ' . $end_time );
+					echo esc_html( $start_time . ' - ' . $end_time );
 				}else{
-					echo esc_attr( $start_time );
+					echo esc_html( $start_time );
 				}?>
 			</p>
 			<?php
 		}else{
 			?>
 			<strong><?php esc_html_e( 'Start','import-meetup-events' ); ?>:</strong>
-			<p><?php echo esc_attr( $start_date_formated  . ' - ' . $start_time ); ?></p>
+			<p><?php echo esc_html( $start_date_formated  . ' - ' . $start_time ); ?></p>
 
 			<strong><?php esc_html_e( 'End','import-meetup-events' ); ?>:</strong>
-			<p><?php echo esc_attr( $end_date_formated . ' - ' . $end_time ); ?></p>
+			<p><?php echo esc_html( $end_date_formated . ' - ' . $end_time ); ?></p>
 			<?php
 		}
 
@@ -91,37 +94,38 @@ if($time_format == '12hours' ){
 
 		<?php if( $website != '' ){ ?>
 			<strong><?php esc_html_e( 'Click to Register','import-meetup-events' ); ?>:</strong>
-			<a href="<?php echo esc_url( $website ); ?>"><?php echo esc_attr( $website ); ?></a>
+			<a href="<?php echo esc_url( $website ); ?>"><?php echo esc_html( $website ); ?></a>
 		<?php } ?>
 
 	</div>
 
 	<?php
 		// Organizer
-		$org_name = get_post_meta( $event_id, 'organizer_name', true );
-		$org_email = get_post_meta( $event_id, 'organizer_email', true );
-		$org_phone = get_post_meta( $event_id, 'organizer_phone', true );
-		$org_url = get_post_meta( $event_id, 'organizer_url', true );
+		$org_name             = get_post_meta( $event_id, 'organizer_name', true );
+		$org_email            = get_post_meta( $event_id, 'organizer_email', true );
+		$org_phone            = get_post_meta( $event_id, 'organizer_phone', true );
+		$org_url              = get_post_meta( $event_id, 'organizer_url', true );
+		$show_organizer_email = isset( $ime_options['show_organizer_email'] ) ? $ime_options['show_organizer_email'] : 'no';
 
 		if( $org_name != '' ){
 			?>
 			<div class="ime_organizer">
 				<div class="ime_titlemain"><?php esc_html_e( 'Organizer','import-meetup-events' ); ?></div>
-				<p><?php echo esc_attr( $org_name ); ?></p>
+				<p><?php echo esc_html( $org_name ); ?></p>
 			</div>
-			<?php if( $org_email != '' ){ ?>
+			<?php if ( 'yes' === $show_organizer_email && $org_email != '' ) { ?>
 				<strong><?php esc_html_e( 'Email','import-meetup-events' ); ?>:</strong>
-				<a href="<?php echo esc_attr( 'mailto:'.$org_email ); ?>"><?php echo esc_attr( $org_email ); ?></a>
+				<a href="<?php echo esc_url( 'mailto:' . antispambot( $org_email ) ); ?>"><?php echo esc_html( antispambot( $org_email ) ); ?></a>
 			<?php } ?>
 			<?php if( $org_phone != '' ){ ?>
 				<strong><?php esc_html_e( 'Phone','import-meetup-events' ); ?>:</strong>
-				<a href="<?php echo esc_attr( 'tel:'.$org_phone ); ?>"><?php echo esc_attr( $org_phone ); ?></a>
+				<a href="<?php echo esc_url( 'tel:' . preg_replace( '/[^0-9+\-(). ]/', '', $org_phone ) ); ?>"><?php echo esc_html( $org_phone ); ?></a>
 			<?php } ?>
 			<?php if( $website != '' ){ ?>
 				<strong style="display: block;">
 					<?php esc_html_e( 'Website','import-meetup-events' ); ?>:
 				</strong>
-				<a href="<?php echo esc_url( $org_url ); ?>"><?php echo esc_attr( $org_url ); ?></a>
+				<a href="<?php echo esc_url( $org_url ); ?>"><?php echo esc_html( $org_url ); ?></a>
 			<?php }
 		}
 	?>
@@ -153,16 +157,16 @@ if ( ! empty( $venue_address ) || ( ! empty( $venue['lat'] ) && ! empty( $venue[
 	<div class="ime_organizermain ime_library">
 		<div class="ime_venue">
 			<div class="ime_titlemain"> <?php esc_html_e( 'Venue','import-meetup-events' ); ?> </div>
-			<p><?php echo esc_attr( $venue_name ); ?></p>
+			<p><?php echo esc_html( $venue_name ); ?></p>
 			<?php
 			if( $venue_address != '' ){
-				echo '<p><i>' . esc_attr( $venue_address ) . '</i></p>';
+				echo '<p><i>' . esc_html( $venue_address ) . '</i></p>';
 			}
 			$venue_array = array();
 			foreach ($venue as $key => $value) {
 				if( in_array( $key, array( 'city', 'state', 'country', 'zipcode' ) ) ){
 					if( $value != ''){
-						$venue_array[] = $value;
+						$venue_array[] = esc_html( $value );
 					}
 				}
 			}
@@ -173,13 +177,13 @@ if ( ! empty( $venue_address ) || ( ! empty( $venue['lat'] ) && ! empty( $venue[
 		$q = '';
 		$lat_lng = '';
 		if ( ! empty( $venue['lat'] ) && ! empty( $venue['lon'] ) ) {
-			$lat_lng = esc_attr( $venue['lat'] ) . ',' . esc_attr( $venue['lon'] );
+			$lat_lng = $venue['lat'] . ',' . $venue['lon'];
 		}
 		if ( ! empty( $venue_address ) ) {
-			$q = esc_attr( $venue_address );
+			$q = $venue_address;
 		}
 		if ( ! empty( $venue_name ) && ! empty( $venue_address ) ) {
-			$q = esc_attr( $venue_name ) . ',' . esc_attr( $venue_address );
+			$q = $venue_name . ',' . $venue_address;
 		}
 		if(empty($q)){
 			$q = $lat_lng;
@@ -193,16 +197,18 @@ if ( ! empty( $venue_address ) || ( ! empty( $venue['lat'] ) && ! empty( $venue[
 			}
 			$query = http_build_query($params);
 			if( empty( $map_api_key ) ){
-				$full_address = str_replace( ' ', '%20', $venue_address ) .','. $venue['city'] .','. $venue['state'] .','. $venue['country'].'+(' . str_replace( ' ', '%20', $venue_name ) . ')';	
+				$full_address_raw = trim( $venue_address . ',' . $venue['city'] . ',' . $venue['state'] . ',' . $venue['country'] . ' (' . $venue_name . ')' );
+				$embed_url        = 'https://maps.google.com/maps?q=' . rawurlencode( $full_address_raw ) . '&hl=es&z=14&output=embed';
 				?>
 				<div class="ime_map">
-					<iframe src="https://maps.google.com/maps?q=<?php echo esc_attr( $full_address ); ?>&hl=es;z=14&output=embed" width="100%" height="350" frameborder="0" style="border:0; margin:0;" allowfullscreen></iframe>
+					<iframe src="<?php echo esc_url( $embed_url ); ?>" width="100%" height="350" frameborder="0" style="border:0; margin:0;" allowfullscreen></iframe>
 				</div>
 				<?php
 			}else{ 
+				$embed_url = 'https://www.google.com/maps/embed/v1/place?key=' . rawurlencode( $map_api_key ) . '&' . $query;
 				?>
 				<div class="ime_map">
-					<iframe src="https://www.google.com/maps/embed/v1/place?key=<?php echo esc_attr( $map_api_key ); ?>&<?php echo esc_attr( $query ); ?>" width="100%" height="350" frameborder="0" style="border:0; margin:0;" allowfullscreen></iframe>
+					<iframe src="<?php echo esc_url( $embed_url ); ?>" width="100%" height="350" frameborder="0" style="border:0; margin:0;" allowfullscreen></iframe>
 				</div>
 				<?php
 			}

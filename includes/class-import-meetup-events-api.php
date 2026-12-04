@@ -5,6 +5,11 @@
  * @author Rajat Patel
  */
 
+// Exit if accessed directly.
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 /**
  * Meetup GraphQL Wrapper class.
  *
@@ -32,13 +37,13 @@ class Import_Meetup_Events_API {
      */
     public function __construct( $api_key = '' ){
         if ( empty( $api_key ) ) {
-            $access_token   = get_option('ime_user_token_options');
-            $api_key        = get_option('xtmi_meetup_options', true);
-            
-            if ( ! empty( $access_token ) ) {
-                $api_key = $access_token->access_token;
+            $access_token = (array) get_option( 'ime_user_token_options', array() );
+            $options      = (array) get_option( 'xtmi_meetup_options', array() );
+
+            if ( ! empty( $access_token['access_token'] ) ) {
+                $api_key = $access_token['access_token'];
             } else {
-                $api_key = isset( $api_key['meetup_api_key'] ) ? $api_key['meetup_api_key'] : '';
+                $api_key = isset( $options['meetup_api_key'] ) ? $options['meetup_api_key'] : '';
             }
         }
         $this->api_key = $api_key;
@@ -399,42 +404,44 @@ class Import_Meetup_Events_API {
      * @access protected
      * @return cURL object
      */
+    /**
+     * Execute GraphQL query via WordPress HTTP API.
+     *
+     * @param string $endpoint  GraphQL endpoint URL.
+     * @param string $query     GraphQL query string.
+     * @param array  $variables Optional GraphQL variables.
+     * @return array|null Decoded associative array or null on failure.
+     */
     public function graphql_query( $endpoint, $query, $variables = [] ) {
-        $headers = ['Content-Type: application/json'];
-        if (null !== $this->api_key) {
-            $headers[] = 'Authorization: Bearer ' . $this->api_key;
+        $headers = array( 'Content-Type' => 'application/json' );
+        if ( ! empty( $this->api_key ) ) {
+            $headers['Authorization'] = 'Bearer ' . $this->api_key;
         }
 
-        $payload = ['query' => $query];
-        if (!empty($variables)) {
-			$payload['variables'] = $variables;
-		}
+        $payload = array( 'query' => $query );
+        if ( ! empty( $variables ) ) {
+            $payload['variables'] = $variables;
+        }
 
-		$json_data = json_encode($payload);
-		if ($json_data === false) {
-			throw new Exception('JSON encode error: ' . json_last_error_msg()); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped	
-		}
+        $json_data = wp_json_encode( $payload );
+        if ( false === $json_data ) {
+            return null;
+        }
 
-		$context = stream_context_create([
-			'http' => [
-				'method'  => 'POST',
-				'header'  => implode("\r\n", $headers),
-				'content' => $json_data,
-			]
-		]);
+        $response = wp_remote_post(
+            $endpoint,
+            array(
+                'timeout' => 20,
+                'headers' => $headers,
+                'body'    => $json_data,
+            )
+        );
 
-		$data = @file_get_contents($endpoint, false, $context);
+        if ( is_wp_error( $response ) || 200 !== (int) wp_remote_retrieve_response_code( $response ) ) {
+            return null;
+        }
 
-		if (false === $data) {
-			$error = error_get_last();
-			throw new ErrorException('HTTP Request Failed: ' . esc_html($error['message']), intval($error['type']));
-		}
-
-		$response = json_decode($data, true);
-		if (isset($response['errors'])) {
-			error_log('GraphQL API returned errors: ' . print_r($response['errors'], true)); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log, WordPress.PHP.DevelopmentFunctions.error_log_print_r
-		}
-
-		return $response;
-	}
+        $decoded = json_decode( wp_remote_retrieve_body( $response ), true );
+        return is_array( $decoded ) ? $decoded : null;
+    }
 }
