@@ -27,23 +27,68 @@ class Import_Meetup_Events_Ajax {
 	}
 
 	public function ime_load_paged_events_callback() {
-		if ( empty( $_POST['atts'] ) || empty( $_POST['page'] ) ) {
+		$remote_ip = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
+		if ( '' !== $remote_ip ) {
+			$rate_key   = 'ime_ajax_rl_' . md5( $remote_ip );
+			$rate_count = absint( get_transient( $rate_key ) );
+			if ( $rate_count >= 30 ) {
+				wp_send_json_error( 'Rate limit exceeded', 429 );
+			}
+			set_transient( $rate_key, $rate_count + 1, MINUTE_IN_SECONDS );
+		}
+
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Public read-only pagination endpoint; protected by attribute allowlist and IP rate limit.
+		if ( empty( $_POST['atts'] ) || ! is_string( $_POST['atts'] ) || empty( $_POST['page'] ) || ! is_scalar( $_POST['page'] ) ) {
 			wp_send_json_error( 'Missing params' );
 		}
 
-		$atts          = json_decode( stripslashes( $_POST['atts'] ), true );
-		$atts['paged'] = intval( $_POST['page'] );
-		
-		$shortcode_atts = '';
-		if ( is_array( $atts ) ) {
-			foreach ( $atts as $key => $value ) {
-				if ( is_scalar( $value ) && ! is_numeric( $key ) ) {
-					$shortcode_atts .= ' ' . sanitize_key( $key ) . '="' . esc_attr( $value ) . '"';
-				}
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- JSON decoded and validated field-by-field below.
+		$raw_atts = json_decode( wp_unslash( $_POST['atts'] ), true );
+		if ( ! is_array( $raw_atts ) ) {
+			wp_send_json_error( 'Invalid params' );
+		}
+
+		$allowed_atts = array(
+			'col',
+			'posts_per_page',
+			'category',
+			'past_events',
+			'order',
+			'orderby',
+			'start_date',
+			'end_date',
+			'layout',
+			'group_id',
+			'ajaxpagi',
+			'paged',
+			'className',
+		);
+
+		$atts = array();
+		foreach ( $raw_atts as $key => $value ) {
+			if ( ! is_string( $key ) || ! in_array( $key, $allowed_atts, true ) || ! is_scalar( $value ) ) {
+				continue;
+			}
+
+			if ( 'className' === $key ) {
+				$class_names       = preg_split( '/\s+/', (string) $value, -1, PREG_SPLIT_NO_EMPTY );
+				$atts['className'] = implode( ' ', array_map( 'sanitize_html_class', $class_names ) );
+			} elseif ( 'past_events' === $key && is_bool( $value ) ) {
+				$atts['past_events'] = $value ? 'yes' : '';
+			} else {
+				$atts[ $key ] = sanitize_text_field( (string) $value );
 			}
 		}
 
-		$html = do_shortcode( '[meetup_events' . $shortcode_atts . ']' );
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Public read-only pagination endpoint; protected by attribute allowlist and IP rate limit.
+		$atts['paged'] = min( 1000, max( 1, absint( wp_unslash( $_POST['page'] ) ) ) );
+
+		$ime = function_exists( 'run_import_meetup_events' ) ? run_import_meetup_events() : null;
+		if ( ! $ime || empty( $ime->cpt ) || ! method_exists( $ime->cpt, 'meetup_events_archive' ) ) {
+			wp_send_json_error( 'Events handler unavailable' );
+		}
+
+		$html = $ime->cpt->meetup_events_archive( $atts );
 
 		wp_send_json_success( $html );
 	}

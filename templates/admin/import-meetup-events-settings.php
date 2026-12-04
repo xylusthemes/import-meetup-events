@@ -158,7 +158,7 @@ if( is_object( $ime_authorized_user ) ){
                                             <span class="ime-title-text" ><?php esc_attr_e( 'Meetup OAuth Key','import-meetup-events' ); ?></span>
                                         </div>
                                         <div class="ime-inner-section-2" >
-                                            <input class="meetup_api_key" name="meetup[meetup_oauth_key]" type="text" value="<?php echo esc_attr( $meetup_oauth_key ); ?>" />
+                                            <input class="meetup_api_key" name="meetup[meetup_oauth_key]" type="password" autocomplete="off" value="<?php echo esc_attr( $meetup_oauth_key ); ?>" />
                                             <span class="ime_small">
                                                 <?php printf('%s <a href="https://www.meetup.com/api/oauth/list/" target="_blank">%s</a>', esc_html__( 'Insert your meetup.com OAuth Key you can get it from', 'import-meetup-events' ), esc_html__( 'here', 'import-meetup-events' ) ); ?>
                                             </span>
@@ -170,7 +170,7 @@ if( is_object( $ime_authorized_user ) ){
                                             <span class="ime-title-text" ><?php esc_attr_e( 'Meetup OAuth Secret','import-meetup-events' ); ?></span>
                                         </div>
                                         <div class="ime-inner-section-2" >
-                                            <input class="meetup_api_key" name="meetup[meetup_oauth_secret]" type="text" value="<?php echo esc_attr( $meetup_oauth_secret ); ?>" />
+                                            <input class="meetup_api_key" name="meetup[meetup_oauth_secret]" type="password" autocomplete="off" value="<?php echo esc_attr( $meetup_oauth_secret ); ?>" />
                                             <span class="ime_small">
                                                 <?php printf('%s <a href="https://www.meetup.com/api/oauth/list/" target="_blank">%s</a>', esc_html__( 'Insert your meetup.com OAuth Secret you can get it from', 'import-meetup-events' ), esc_html__( 'here', 'import-meetup-events' ) ); ?>
                                             </span>
@@ -188,7 +188,7 @@ if( is_object( $ime_authorized_user ) ){
                                             <span class="ime-title-text" ><?php esc_attr_e( 'Meetup API key','import-meetup-events' ); ?></span>
                                         </div>
                                         <div class="ime-inner-section-2" >
-                                            <input class="meetup_api_key" name="meetup[meetup_api_key]" type="text" value="<?php if ( isset( $meetup_options['meetup_api_key'] ) ) { echo esc_attr( $meetup_options['meetup_api_key'] ); } ?>" />
+                                            <input class="meetup_api_key" name="meetup[meetup_api_key]" type="password" autocomplete="off" value="<?php if ( isset( $meetup_options['meetup_api_key'] ) ) { echo esc_attr( $meetup_options['meetup_api_key'] ); } ?>" />
                                             <span class="ime_small">
                                                 <?php printf('%s <a href="https://www.meetup.com/api/oauth/list/" target="_blank">%s</a>', esc_html__( 'Insert your meetup.com API key you can get it from', 'import-meetup-events' ), esc_html__( 'here', 'import-meetup-events' ) ); ?>
                                             </span>
@@ -404,6 +404,21 @@ if( is_object( $ime_authorized_user ) ){
 
                                     <div class="ime-inner-main-section" >
                                         <div class="ime-inner-section-1" >
+                                            <span class="ime-title-text" ><?php esc_attr_e( 'Display Organizer Email', 'import-meetup-events' ); ?></span>
+                                        </div>
+                                        <div class="ime-inner-section-2" >
+                                            <?php
+                                                $show_organizer_email = isset( $meetup_options['show_organizer_email'] ) ? $meetup_options['show_organizer_email'] : 'no';
+                                            ?>
+                                            <input type="checkbox" name="meetup[show_organizer_email]" value="yes" <?php checked( $show_organizer_email, 'yes' ); ?> />
+                                            <span class="ime_small">
+                                                <?php esc_html_e( 'Check to display organizer email on the front-end event details page.', 'import-meetup-events' ); ?>
+                                            </span>
+                                        </div>
+                                    </div>
+
+                                    <div class="ime-inner-main-section" >
+                                        <div class="ime-inner-section-1" >
                                             <span class="ime-title-text" ><?php esc_attr_e( 'Event Display Time Format', 'import-meetup-events' ); ?></span>
                                         </div>
                                         <div class="ime-inner-section-2" >
@@ -418,6 +433,30 @@ if( is_object( $ime_authorized_user ) ){
                                             <span class="ime_small">
                                                 <?php esc_attr_e( 'Choose event display time format for front-end.', 'import-meetup-events' ); ?>
                                             </span>
+                                        </div>
+                                    </div>
+
+                                    <div class="ime-inner-main-section" >
+                                        <div class="ime-inner-section-1" >
+                                            <span class="ime-title-text" ><?php esc_html_e( 'Delete Import Meetup Events data on Uninstall', 'import-meetup-events' ); ?></span>
+                                        </div>
+                                        <div class="ime-inner-section-2" >
+                                            <?php
+                                                $delete_settings_on_uninstall = isset( $meetup_options['delete_settings_on_uninstall'] ) ? $meetup_options['delete_settings_on_uninstall'] : 'no';
+                                                $delete_events_on_uninstall   = isset( $meetup_options['delete_events_on_uninstall'] ) ? $meetup_options['delete_events_on_uninstall'] : 'no';
+                                            ?>
+                                            <label>
+                                                <input type="checkbox" name="meetup[delete_settings_on_uninstall]" value="yes" <?php checked( $delete_settings_on_uninstall, 'yes' ); ?> />
+                                                <span class="ime_small">
+                                                    <?php esc_html_e( 'Delete Settings & Configuration (plugin options, OAuth tokens, scheduled imports, and import history)', 'import-meetup-events' ); ?>
+                                                </span>
+                                            </label><br/>
+                                            <label>
+                                                <input type="checkbox" name="meetup[delete_events_on_uninstall]" value="yes" <?php checked( $delete_events_on_uninstall, 'yes' ); ?> />
+                                                <span class="ime_small">
+                                                    <?php esc_html_e( 'Delete Imported Events (only Meetup Events post type created by this plugin, not third-party calendar plugins)', 'import-meetup-events' ); ?>
+                                                </span>
+                                            </label>
                                         </div>
                                     </div>
                                         

@@ -75,8 +75,10 @@ if ( ! class_exists( 'IME_Plugin_Deactivation' ) ) {
         }
 
         function submit_plugin_deactivation_feedback(){
-            if ( isset( $_REQUEST['nonce'] ) && !wp_verify_nonce( sanitize_text_field( wp_unslash( $_REQUEST['nonce'] ) ), $this->prefix.'plugin_deactivation_feedback')) {
-                exit("nonce verification failed");
+            check_ajax_referer( $this->prefix . 'plugin_deactivation_feedback', 'nonce' );
+
+            if ( ! current_user_can( 'manage_options' ) ) {
+                wp_send_json_error( esc_html__( 'You do not have sufficient permissions to perform this action.', 'import-meetup-events' ), 403 );
             }
 
             $url = $this->api_url.'feedback';
@@ -85,7 +87,10 @@ if ( ! class_exists( 'IME_Plugin_Deactivation' ) ) {
                 die();
 			}
 
-			$credentials = json_decode($credentials);
+			$credentials = json_decode( $credentials );
+			if ( ! is_object( $credentials ) || empty( $credentials->timestamp ) || empty( $credentials->client_id ) || empty( $credentials->client_secret ) ) {
+				wp_send_json_error( esc_html__( 'Unable to submit feedback right now.', 'import-meetup-events' ) );
+			}
             $user = wp_get_current_user();
             $timestamp = $credentials->timestamp;
             $client_id = $credentials->client_id;
@@ -93,8 +98,10 @@ if ( ! class_exists( 'IME_Plugin_Deactivation' ) ) {
             $customer_email = $user->user_email;
             $customer_name = $user->user_firstname. ' '.$user->user_lastname;
             $deactivation_reason = isset( $_REQUEST['reason'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['reason'] ) ) : '';
-            $deactivation_reason_message = $this->get_deactivation_reasons()[$deactivation_reason];
+            $reasons = $this->get_deactivation_reasons();
+            $deactivation_reason_message = isset( $reasons[ $deactivation_reason ] ) ? $reasons[ $deactivation_reason ] : '';
             $customer_query = isset( $_REQUEST['customerQuery'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['customerQuery'] ) ) : '';
+            $customer_query = function_exists( 'mb_substr' ) ? mb_substr( $customer_query, 0, 1000, 'UTF-8' ) : substr( $customer_query, 0, 1000 );
 
             $data = array(
                 "type" => "plugin_deactivation",
@@ -126,9 +133,7 @@ if ( ! class_exists( 'IME_Plugin_Deactivation' ) ) {
             );
 			$response = wp_remote_post( $url, $args );
             if ( is_wp_error( $response ) ) {
-                $error_message = $response->get_error_message();
-                echo esc_attr( "Something went wrong: $error_message" );
-                exit();
+                wp_send_json_error( esc_html__( 'Something went wrong while sending feedback. Please try again.', 'import-meetup-events' ) );
             }
 
             die(true);
@@ -176,9 +181,10 @@ if ( ! class_exists( 'IME_Plugin_Deactivation' ) ) {
                                         jQuery.ajax({
                                             type : "post",
                                             dataType : "json",
-                                            url : "<?php echo esc_url( admin_url('admin-ajax.php?action='. esc_attr( $this->prefix ) .'plugin_deactivation_feedback&nonce='.wp_create_nonce( esc_attr( $this->prefix ).'plugin_deactivation_feedback') ) ); ?>",
+                                            url : "<?php echo esc_url( admin_url( 'admin-ajax.php' ) ); ?>",
                                             data : {
                                                 action: "<?php echo esc_attr( $this->prefix ); ?>plugin_deactivation_feedback",
+                                                nonce: "<?php echo esc_js( wp_create_nonce( $this->prefix . 'plugin_deactivation_feedback' ) ); ?>",
                                                 reason: dataReason,
                                                 customerQuery: dataQuery
                                             },

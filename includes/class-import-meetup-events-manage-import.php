@@ -36,6 +36,9 @@ class Import_Meetup_Events_Manage_Import {
 		$event_data = array();
 
 		if ( isset( $_POST['ime_action'] ) && $_POST['ime_action'] == 'ime_import_submit' &&  check_admin_referer( 'ime_import_form_nonce_action', 'ime_import_form_nonce' ) ) {
+			if ( ! current_user_can( 'manage_options' ) ) {
+				wp_die( esc_html__( 'You do not have sufficient permissions to perform this action.', 'import-meetup-events' ) );
+			}
 			
 			$event_data['import_into'] = isset( $_POST['event_plugin'] ) ? sanitize_text_field( wp_unslash( $_POST['event_plugin'] ) ) : '';
 			if( $event_data['import_into'] == '' ){
@@ -43,12 +46,15 @@ class Import_Meetup_Events_Manage_Import {
 				return;
 			}
 			
+			$allowed_statuses               = array( 'publish', 'pending', 'draft' );
+			$raw_status                     = isset( $_POST['event_status'] ) ? sanitize_key( wp_unslash( $_POST['event_status'] ) ) : 'pending';
 			$event_data['import_type']      = 'onetime';
 			$event_data['import_frequency'] = 'daily';
-			$event_data['event_status']     = isset( $_POST['event_status'] ) ? esc_attr( sanitize_text_field( wp_unslash( $_POST['event_status'] ) ) ) : 'pending';
-			$event_data['event_cats']       = isset( $_POST['event_cats'] ) ? esc_attr( sanitize_text_field( wp_unslash( $_POST['event_cats'] ) ) ) : array();
-			$event_data['event_author']     = !empty( $_POST['event_author'] ) ? esc_attr( sanitize_text_field( wp_unslash( $_POST['event_author'] ) ) ) : get_current_user_id();
-			$event_origin                   = isset( $_POST['import_origin'] ) ? esc_attr( sanitize_text_field( wp_unslash( $_POST['import_origin'] ) ) ) :'meetup';
+			$event_data['event_status']     = in_array( $raw_status, $allowed_statuses, true ) ? $raw_status : 'pending';
+			$event_data['event_cats']       = ( isset( $_POST['event_cats'] ) && is_array( $_POST['event_cats'] ) ) ? array_map( 'absint', wp_unslash( $_POST['event_cats'] ) ) : array();
+			$raw_author                     = ! empty( $_POST['event_author'] ) ? absint( wp_unslash( $_POST['event_author'] ) ) : 0;
+			$event_data['event_author']     = ( $raw_author > 0 && get_userdata( $raw_author ) ) ? $raw_author : get_current_user_id();
+			$event_origin                   = isset( $_POST['import_origin'] ) ? sanitize_text_field( wp_unslash( $_POST['import_origin'] ) ) : 'meetup';
 
 			$this->handle_meetup_import_form_submit( $event_data );
 		}
@@ -62,8 +68,11 @@ class Import_Meetup_Events_Manage_Import {
 	public function handle_gma_settings_submit() {
 		global $ime_errors, $ime_success_msg;
 		if ( isset( $_POST['ime_gma_action'] ) && 'ime_save_gma_settings' === sanitize_text_field( wp_unslash( $_POST['ime_gma_action'] ) ) && check_admin_referer( 'ime_gma_setting_form_nonce_action', 'ime_gma_setting_form_nonce' ) ) { // input var okay.
+			if ( ! current_user_can( 'manage_options' ) ) {
+				wp_die( esc_html__( 'You do not have sufficient permissions to perform this action.', 'import-meetup-events' ) );
+			}
 			$gma_option = array();
-			$gma_option['ime_google_maps_api_key'] = isset( $_POST['ime_google_maps_api_key'] ) ? esc_attr( sanitize_text_field( wp_unslash( $_POST['ime_google_maps_api_key'] ) ) ) : ''; // input var okay.
+			$gma_option['ime_google_maps_api_key'] = isset( $_POST['ime_google_maps_api_key'] ) ? sanitize_text_field( wp_unslash( $_POST['ime_google_maps_api_key'] ) ) : ''; // input var okay.
 			$is_update = update_option( 'ime_google_maps_api_key', $gma_option['ime_google_maps_api_key'] );
 			if ( $is_update ) {
 				$ime_success_msg[] = __( 'Google Maps API Key has been saved successfully.', 'import-meetup-events' );
@@ -81,8 +90,58 @@ class Import_Meetup_Events_Manage_Import {
 	public function handle_import_settings_submit() {
 		global $ime_errors, $ime_success_msg;
 		if ( isset( $_POST['ime_action'] ) && $_POST['ime_action'] == 'ime_save_settings' &&  check_admin_referer( 'ime_setting_form_nonce_action', 'ime_setting_form_nonce' ) ) {
-			
-			$ime_options = isset( $_POST['meetup'] ) ? array_map( 'sanitize_text_field', wp_unslash( $_POST['meetup'] ) ) : array(); // input var okay.
+			if ( ! current_user_can( 'manage_options' ) ) {
+				wp_die( esc_html__( 'You do not have sufficient permissions to perform this action.', 'import-meetup-events' ) );
+			}
+
+			$allowed_keys = apply_filters(
+				'ime_allowed_setting_keys',
+				array(
+					'using_public_api',
+					'meetup_oauth_key',
+					'meetup_oauth_secret',
+					'meetup_api_key',
+					'update_events',
+					'move_peit',
+					'import_past_events_limit',
+					'import_category',
+					'import_tags',
+					'skip_trash',
+					'direct_link',
+					'advanced_sync',
+					'dont_update',
+					'import_event_reviews',
+					'display_event_reviews',
+					'accent_color',
+					'event_slug',
+					'show_organizer_email',
+					'time_format',
+					'delete_settings_on_uninstall',
+					'delete_events_on_uninstall',
+				)
+			);
+
+			$raw_options = ( isset( $_POST['meetup'] ) && is_array( $_POST['meetup'] ) ) ? wp_unslash( $_POST['meetup'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+			$ime_options = array();
+
+			foreach ( $raw_options as $key => $value ) {
+				if ( ! is_string( $key ) || ! in_array( $key, $allowed_keys, true ) ) {
+					continue;
+				}
+				if ( 'dont_update' === $key && is_array( $value ) ) {
+					$ime_options['dont_update'] = array();
+					foreach ( array( 'status', 'category' ) as $sub_key ) {
+						if ( isset( $value[ $sub_key ] ) && is_scalar( $value[ $sub_key ] ) ) {
+							$ime_options['dont_update'][ $sub_key ] = sanitize_text_field( (string) $value[ $sub_key ] );
+						}
+					}
+				} elseif ( 'accent_color' === $key && is_scalar( $value ) ) {
+					$hex                         = sanitize_hex_color( (string) $value );
+					$ime_options['accent_color'] = $hex ? $hex : '#039ED7';
+				} elseif ( is_scalar( $value ) ) {
+					$ime_options[ $key ] = sanitize_text_field( (string) $value );
+				}
+			}
 			$is_update = update_option( IME_OPTIONS, $ime_options );
 			if( $is_update ){
 				$ime_success_msg[] = __( 'Import settings has been saved successfully.', 'import-meetup-events' );
@@ -101,9 +160,12 @@ class Import_Meetup_Events_Manage_Import {
 
 		global $ime_success_msg, $ime_events;
 		if ( isset( $_GET['ime_action'] ) && $_GET['ime_action'] == 'ime_simport_delete' && isset($_GET['_wpnonce']) && wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ) ), 'ime_delete_import_nonce') ) {
-			$import_id = isset( $_GET['import_id'] ) ? esc_attr( sanitize_text_field( wp_unslash( $_GET['import_id'] ) ) ) : '';
-			$page = isset($_GET['page'] ) ? esc_attr( sanitize_text_field( wp_unslash( $_GET['page'] ) ) ) : 'meetup_import';
-			$tab = isset($_GET['tab'] ) ? esc_attr( sanitize_text_field( wp_unslash( $_GET['tab'] ) ) ): 'scheduled';
+			if ( ! current_user_can( 'manage_options' ) ) {
+				wp_die( esc_html__( 'You do not have sufficient permissions to perform this action.', 'import-meetup-events' ) );
+			}
+			$import_id = isset( $_GET['import_id'] ) ? absint( wp_unslash( $_GET['import_id'] ) ) : 0;
+			$page = isset($_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : 'meetup_import';
+			$tab = isset($_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : 'scheduled';
 			$wp_redirect = admin_url( 'admin.php?page='.$page );
 			if ( $import_id > 0 ) {
 				$post_type = get_post_type( $import_id );
@@ -117,11 +179,14 @@ class Import_Meetup_Events_Manage_Import {
 		}
 
 		if ( isset( $_GET['ime_action'] ) && $_GET['ime_action'] == 'ime_history_delete' && isset($_GET['_wpnonce']) && wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ) ), 'ime_delete_history_nonce' ) ) {
-			$history_id = isset( $_GET['history_id'] ) ? sanitize_text_field( wp_unslash( (int)$_GET['history_id'] ) ): '';
-			$page = isset($_GET['page'] ) ? sanitize_text_field( wp_unslash( $_GET['page'] ) )  : 'meetup_import';
-			$tab = isset($_GET['tab'] ) ? sanitize_text_field( wp_unslash( $_GET['tab'] ) ) : 'history';
+			if ( ! current_user_can( 'manage_options' ) ) {
+				wp_die( esc_html__( 'You do not have sufficient permissions to perform this action.', 'import-meetup-events' ) );
+			}
+			$history_id = isset( $_GET['history_id'] ) ? absint( wp_unslash( $_GET['history_id'] ) ) : 0;
+			$page = isset($_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : 'meetup_import';
+			$tab = isset($_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : 'history';
 			$wp_redirect = admin_url( 'admin.php?page='.$page );
-			if ( $history_id > 0 ) {
+			if ( $history_id > 0 && 'ime_import_history' === get_post_type( $history_id ) ) {
 				wp_delete_post( $history_id, true );
 				$query_args = array( 'ime_msg' => 'history_del', 'tab' => $tab );
 				wp_safe_redirect(  add_query_arg( $query_args, $wp_redirect ) );
@@ -130,11 +195,14 @@ class Import_Meetup_Events_Manage_Import {
 		}
 
 		if ( isset( $_GET['ime_action'] ) && $_GET['ime_action'] == 'ime_run_import' && isset($_GET['_wpnonce']) && wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ) ), 'ime_run_import_nonce') ) {
-			$import_id = isset( $_GET['import_id'] ) ? sanitize_text_field( wp_unslash( (int)$_GET['import_id'] ) ): '';
-			$page = isset($_GET['page'] ) ? sanitize_text_field( wp_unslash( $_GET['page'] ) ) : 'meetup_import';
-			$tab = isset($_GET['tab'] ) ? sanitize_text_field( wp_unslash( $_GET['tab'] ) ) : 'scheduled';
+			if ( ! current_user_can( 'manage_options' ) ) {
+				wp_die( esc_html__( 'You do not have sufficient permissions to perform this action.', 'import-meetup-events' ) );
+			}
+			$import_id = isset( $_GET['import_id'] ) ? absint( wp_unslash( $_GET['import_id'] ) ) : 0;
+			$page = isset($_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : 'meetup_import';
+			$tab = isset($_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : 'scheduled';
 			$wp_redirect = admin_url( 'admin.php?page='.$page );
-			if ( $import_id > 0 ) {
+			if ( $import_id > 0 && 'ime_scheduled_import' === get_post_type( $import_id ) ) {
 				do_action( 'ime_run_scheduled_import', $import_id );
 				$query_args = array( 'ime_msg' => 'import_success', 'tab' => $tab );
 				wp_safe_redirect(  add_query_arg( $query_args, $wp_redirect ) );
@@ -145,16 +213,19 @@ class Import_Meetup_Events_Manage_Import {
 		$is_bulk_delete = ( ( isset( $_GET['action'] ) && $_GET['action'] == 'delete' ) || ( isset( $_GET['action2'] ) && sanitize_text_field( wp_unslash( $_GET['action2'] ) )  == 'delete' ) );
 
 		if ( $is_bulk_delete && isset($_GET['_wpnonce']) && wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ) ), 'bulk-ime_scheduled_import') ) {
-			$tab = isset($_GET['tab'] ) ? sanitize_text_field( wp_unslash( $_GET['tab'] ) ) : 'scheduled';
-			$wp_redirect = get_site_url() . urldecode( $_REQUEST['_wp_http_referer'] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotValidated, WordPress.Security.ValidatedSanitizedInput.MissingUnslash, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
-			$delete_ids = isset( $_REQUEST['xt_scheduled_import'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['xt_scheduled_import'] ) ) : '0';
-			$delete_ids = isset( $_REQUEST['xt_scheduled_import'] ) ? array_map( 'absint', (array) $_REQUEST['xt_scheduled_import'] ) : array();
+			if ( ! current_user_can( 'manage_options' ) ) {
+				wp_die( esc_html__( 'You do not have sufficient permissions to perform this action.', 'import-meetup-events' ) );
+			}
+			$tab = isset($_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : 'scheduled';
+			$referer     = ( isset( $_REQUEST['_wp_http_referer'] ) && is_string( $_REQUEST['_wp_http_referer'] ) ) ? esc_url_raw( wp_unslash( $_REQUEST['_wp_http_referer'] ) ) : '';
+			$wp_redirect = ! empty( $referer ) ? get_site_url() . $referer : admin_url( 'admin.php?page=meetup_import&tab=' . $tab );
+			$delete_ids  = isset( $_REQUEST['xt_scheduled_import'] ) ? array_map( 'absint', (array) wp_unslash( $_REQUEST['xt_scheduled_import'] ) ) : array();
 
 			if ( ! empty( $delete_ids ) && class_exists( 'ActionScheduler' ) ) {
 				$store = ActionScheduler::store();
 
 				foreach ( $delete_ids as $delete_id ) {
-					if ( get_post_type( $delete_id ) !== 'ime_scheduled_import' ) {
+					if ( $delete_id <= 0 || get_post_type( $delete_id ) !== 'ime_scheduled_import' ) {
 						continue;
 					}
 
@@ -169,12 +240,18 @@ class Import_Meetup_Events_Manage_Import {
 		}
 
 		if ( $is_bulk_delete && isset($_GET['_wpnonce']) && wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ) ), 'bulk-ime_import_histories') ) {
-			$tab = isset($_GET['tab'] ) ? sanitize_text_field( wp_unslash( $_GET['tab'] ) ) : 'history';
-			$wp_redirect = get_site_url() . urldecode( $_REQUEST['_wp_http_referer'] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotValidated, WordPress.Security.ValidatedSanitizedInput.MissingUnslash, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
-			$delete_ids = isset( $_REQUEST['import_history'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['import_history'] ) ) : '0';
+			if ( ! current_user_can( 'manage_options' ) ) {
+				wp_die( esc_html__( 'You do not have sufficient permissions to perform this action.', 'import-meetup-events' ) );
+			}
+			$tab = isset($_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : 'history';
+			$referer     = ( isset( $_REQUEST['_wp_http_referer'] ) && is_string( $_REQUEST['_wp_http_referer'] ) ) ? esc_url_raw( wp_unslash( $_REQUEST['_wp_http_referer'] ) ) : '';
+			$wp_redirect = ! empty( $referer ) ? get_site_url() . $referer : admin_url( 'admin.php?page=meetup_import&tab=' . $tab );
+			$delete_ids  = isset( $_REQUEST['import_history'] ) ? array_map( 'absint', (array) wp_unslash( $_REQUEST['import_history'] ) ) : array();
 			if( !empty( $delete_ids ) ){
 				foreach ($delete_ids as $delete_id ) {
-					wp_delete_post( $delete_id, true );
+					if ( $delete_id > 0 && 'ime_import_history' === get_post_type( $delete_id ) ) {
+						wp_delete_post( $delete_id, true );
+					}
 				}
 			}
 			$query_args = array( 'ime_msg' => 'history_dels', 'tab' => $tab );
@@ -184,8 +261,11 @@ class Import_Meetup_Events_Manage_Import {
 
 		// Delete All History Data 
 		if ( isset( $_GET['ime_action'] ) && $_GET['ime_action'] == 'ime_all_history_delete' && isset( $_GET['_wpnonce'] ) && wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ) ), 'ime_delete_all_history_nonce' ) ) {
-			$page        = isset( $_GET['page'] ) ? sanitize_text_field( wp_unslash( $_GET['page'] ) ) : 'meetup_import';
-			$tab         = isset( $_GET['tab'] ) ? sanitize_text_field( wp_unslash( $_GET['tab'] ) ) : 'history';
+			if ( ! current_user_can( 'manage_options' ) ) {
+				wp_die( esc_html__( 'You do not have sufficient permissions to perform this action.', 'import-meetup-events' ) );
+			}
+			$page        = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : 'meetup_import';
+			$tab         = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : 'history';
 			$wp_redirect = admin_url( 'admin.php?page=' . $page );
 
 			$delete_ids  = get_posts( array( 'numberposts' => -1,'fields' => 'ids', 'post_type' => 'ime_import_history' ) );
@@ -214,9 +294,10 @@ class Import_Meetup_Events_Manage_Import {
 		global $ime_errors, $ime_success_msg, $ime_events;
 
 		$event_data['import_origin'] = 'meetup';
-		$event_data['import_by']     = isset( $_POST['meetup_import_by'] ) ? esc_attr( sanitize_text_field( wp_unslash( $_POST['meetup_import_by'] ) ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing
-		$event_data['ime_event_ids'] = isset( $_POST['ime_event_ids'] ) ? array_map( 'trim', array_map( 'sanitize_text_field', explode( "\n", preg_replace( "/^\n+|^[\t\s]*\n+/m", '', esc_attr( sanitize_text_field( wp_unslash( $_POST['ime_event_ids'] ) ) ) ) ) ) ) : array(); // phpcs:ignore WordPress.Security.NonceVerification.Missing
-		$event_data['meetup_url']    = isset( $_POST['meetup_url'] ) ? esc_attr( sanitize_text_field( wp_unslash( $_POST['meetup_url'] ) ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing
+		$event_data['import_by']     = isset( $_POST['meetup_import_by'] ) ? sanitize_text_field( wp_unslash( $_POST['meetup_import_by'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing
+		$raw_event_ids               = ( isset( $_POST['ime_event_ids'] ) && is_string( $_POST['ime_event_ids'] ) ) ? sanitize_textarea_field( wp_unslash( $_POST['ime_event_ids'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing
+		$event_data['ime_event_ids'] = ! empty( $raw_event_ids ) ? array_map( 'trim', array_map( 'sanitize_text_field', explode( "\n", preg_replace( "/^\n+|^[\t\s]*\n+/m", '', $raw_event_ids ) ) ) ) : array();
+		$event_data['meetup_url']    = isset( $_POST['meetup_url'] ) ? esc_url_raw( wp_unslash( $_POST['meetup_url'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing
 		$event_data['import_past_events'] = isset( $_POST['import_past_events'] ) ? true : false; // phpcs:ignore WordPress.Security.NonceVerification.Missing
 
 		if ( 'group_url' === $event_data['import_by'] && !empty( $event_data['meetup_url'] ) ) {
@@ -224,7 +305,7 @@ class Import_Meetup_Events_Manage_Import {
 				$ime_errors[] = esc_html__( 'Please provide valid Meetup group URL.', 'import-meetup-events' );
 				return;
 			}
-			$event_data['meetup_url'] = esc_url( $event_data['meetup_url'] );
+			$event_data['meetup_url'] = esc_url_raw( $event_data['meetup_url'] );
 		}
 
 		$import_events = $ime_events->meetup->import_events( $event_data );

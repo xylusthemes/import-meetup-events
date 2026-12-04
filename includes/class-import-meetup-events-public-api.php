@@ -5,6 +5,11 @@
  * @author Rajat Patel
  */
 
+// Exit if accessed directly.
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 /**
  * Meetup GraphQL Wrapper class.
  *
@@ -487,25 +492,33 @@ class Import_Meetup_Events_Public_API {
     }
 
     /**
-     * grapgql_query function.
+     * Execute GraphQL query via WordPress HTTP API.
      *
-     * @access protected
-     * @return cURL object
+     * @access public
+     * @param string $endpoint GraphQL endpoint URL.
+     * @param array  $payload  Request payload.
+     * @return array|null
      */
     public function graphql_query( $endpoint, $payload ) {
+        $json_data = wp_json_encode( $payload );
+        if ( false === $json_data ) {
+            return null;
+        }
 
-        $ch = curl_init( $endpoint );
+        $response = wp_remote_post(
+            $endpoint,
+            array(
+                'timeout' => 20,
+                'headers' => array( 'Content-Type' => 'application/json' ),
+                'body'    => $json_data,
+            )
+        );
 
-        curl_setopt( $ch, CURLOPT_RETURNTRANSFER, true );
-        curl_setopt( $ch, CURLOPT_POST, true );
-        curl_setopt( $ch, CURLOPT_HTTPHEADER, ["Content-Type: application/json"] );
-        curl_setopt( $ch, CURLOPT_POSTFIELDS, json_encode( $payload ) );
+        if ( is_wp_error( $response ) || 200 !== (int) wp_remote_retrieve_response_code( $response ) ) {
+            return null;
+        }
 
-        $response = curl_exec( $ch );
-        curl_close( $ch );
-
-        $json = json_decode( $response, true );
-
-        return $json ?? null;
+        $json = json_decode( wp_remote_retrieve_body( $response ), true );
+        return is_array( $json ) ? $json : null;
     }
 }

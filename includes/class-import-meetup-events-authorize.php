@@ -43,7 +43,7 @@ class Import_Meetup_Events_Authorize {
 				set_transient( "ime_oauth_state_" . get_current_user_id(), $ime_oauth_state, 15 * MINUTE_IN_SECONDS );
 
 				$dialog_url = "https://secure.meetup.com/oauth2/authorize?client_id="
-				        . $meetup_oauth_key . "&response_type=code&redirect_uri=" . $param_url . "&state=" . $ime_oauth_state;
+				        . rawurlencode( $meetup_oauth_key ) . "&response_type=code&redirect_uri=" . $param_url . "&state=" . rawurlencode( $ime_oauth_state );
 				wp_redirect( $dialog_url );
 				exit();
 			}else{
@@ -105,30 +105,46 @@ class Import_Meetup_Events_Authorize {
 
 					$token_url = "https://secure.meetup.com/oauth2/access";
 					$args = array(
-						"method" => "POST",
-						"headers" => array( "content-type" => "application/x-www-form-urlencoded"),
-						"body"    => "client_id={$meetup_oauth_key}&client_secret={$meetup_oauth_secret}&grant_type=authorization_code&redirect_uri={$param_url}&code={$code}"
+						"method"  => "POST",
+						"headers" => array( "content-type" => "application/x-www-form-urlencoded" ),
+						"body"    => array(
+							"client_id"     => $meetup_oauth_key,
+							"client_secret" => $meetup_oauth_secret,
+							"grant_type"    => "authorization_code",
+							"redirect_uri"  => $redirect_url,
+							"code"          => $code,
+						),
 					);
 					$access_token = "";
 					$ime_user_token_options = $ime_authorized_user = array();
 					$response = wp_remote_post( $token_url, $args );
+					if ( is_wp_error( $response ) ) {
+						$redirect_url = admin_url( "admin.php?page=meetup_import&tab=settings&m_authorize=0" );
+						wp_safe_redirect( $redirect_url );
+						exit();
+					}
 					$body = wp_remote_retrieve_body( $response );
 					$body_response = json_decode( $body );
-					if ($body != "" && isset( $body_response->access_token ) ) {
-						delete_transient("ime_meetup_auth_token");
+					if ( $body != "" && isset( $body_response->access_token ) ) {
+						delete_transient( "ime_meetup_auth_token" );
 						$access_token = $body_response->access_token;
-					    update_option("ime_user_token_options", $body_response);
+						update_option( "ime_user_token_options", (array) $body_response, false );
 
 						$api       = new Import_Meetup_Events_API( $access_token );
 						$auth_user = $api->getAuthUser();
+						if ( empty( $auth_user ) || ! is_array( $auth_user ) || empty( $auth_user["data"]["self"] ) || ! is_array( $auth_user["data"]["self"] ) ) {
+							$redirect_url = admin_url( "admin.php?page=meetup_import&tab=settings&m_authorize=0" );
+							wp_safe_redirect( $redirect_url );
+							exit();
+						}
 						$user_data = $auth_user["data"]["self"];
 
 						$profile  = array(
-							"ID"	=> $user_data["id"],
-							"name"  => $user_data["name"],
-							"email" => $user_data["email"]
+							"ID"    => isset( $user_data["id"] ) ? sanitize_text_field( $user_data["id"] ) : "",
+							"name"  => isset( $user_data["name"] ) ? sanitize_text_field( $user_data["name"] ) : "",
+							"email" => isset( $user_data["email"] ) ? sanitize_email( $user_data["email"] ) : "",
 						);
-						update_option("ime_authorized_user", $profile );
+						update_option( "ime_authorized_user", $profile, false );
 
 						$redirect_url = admin_url("admin.php?page=meetup_import&tab=settings&m_authorize=1");
 					    wp_safe_redirect($redirect_url);

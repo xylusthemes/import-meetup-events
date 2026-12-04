@@ -10,6 +10,10 @@
  * @version 1.0
  */
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 $event_date = get_post_meta( get_the_ID(), 'event_start_date', true );
 if( $event_date != '' ){
 	$event_date = strtotime( $event_date );	
@@ -33,24 +37,24 @@ $event_url = esc_url(get_permalink());
 $target = '';
 if ('yes' === $direct_link) {
     $event_url = get_post_meta(get_the_ID(), 'ime_event_link', true);
-    $target = 'target="_blank"';
+    $target = 'target="_blank" rel="noopener noreferrer"';
 }
 ?>
-<a href="<?php echo esc_url( $event_url ); ?>" <?php echo esc_attr( $target ); ?>>	
+<a href="<?php echo esc_url( $event_url ); ?>" <?php echo $target; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>	
 	<div <?php post_class( array( $css_class, 'ime-archive-event' ) ); ?>>
 		<div class="ime_event" >
 			<div class="ime_img_placeholder" style=" background: url('<?php echo esc_url( $image_url[0] ); ?>') no-repeat left top;"></div>
 			<div class="ime_event_details">
 				<div class="ime_event_date">
-					<span class="ime_month"><?php echo esc_attr( date_i18n('M', $event_date) ); ?></span>
-					<span class="ime_date"> <?php echo esc_attr( date_i18n('d', $event_date) ); ?> </span>
+					<span class="ime_month"><?php echo esc_html( date_i18n('M', $event_date) ); ?></span>
+					<span class="ime_date"> <?php echo esc_html( date_i18n('d', $event_date) ); ?> </span>
 				</div>
 				<div class="ime_event_desc">
-					<a href="<?php echo esc_url( $event_url ); ?>" <?php echo esc_attr( $target ); ?> rel="bookmark">
+					<a href="<?php echo esc_url( $event_url ); ?>" <?php echo $target; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?> rel="bookmark">
 					<?php the_title( '<div class="ime_event_title">','</div>' ); ?>
 					</a>
 					<?php if( $event_address != '' ){ ?>
-						<div class="ime_event_address"><i class="fa fa-map-marker"></i> <?php echo esc_attr( $event_address ); ?></div>
+						<div class="ime_event_address"><i class="fa fa-map-marker"></i> <?php echo esc_html( $event_address ); ?></div>
 					<?php }	?>
 				</div>
 				<div style="clear: both"></div>

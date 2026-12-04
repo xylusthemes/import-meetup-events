@@ -67,10 +67,18 @@ class Import_Meetup_Events_Meetup {
 				$endcursor      = null;
 				$have_next_page = true;
 				$stopLoop       = false;
-				while( true === $have_next_page && !$stopLoop ){
-					$meetup_event_data   = $api->getGroupEvents( $meetup_group_id, $itemsnum, $endcursor );
+				$page_count     = 0;
+				$max_pages      = max( 1, absint( apply_filters( 'ime_max_upcoming_pages', 40 ) ) );
+				while ( true === $have_next_page && ! $stopLoop ) {
+					if ( $page_count >= $max_pages ) {
+						break;
+					}
+					$meetup_event_data = $api->getGroupEvents( $meetup_group_id, $itemsnum, $endcursor );
+					if ( empty( $meetup_event_data ) || ! isset( $meetup_event_data['data']['groupByUrlname']['events'] ) || ! is_array( $meetup_event_data['data']['groupByUrlname']['events'] ) ) {
+						break;
+					}
 					$get_upcoming_events = $meetup_event_data['data']['groupByUrlname']['events'];
-					$meetup_events       = $get_upcoming_events['edges'];
+					$meetup_events       = ( isset( $get_upcoming_events['edges'] ) && is_array( $get_upcoming_events['edges'] ) ) ? $get_upcoming_events['edges'] : array();
 
 					if( !empty( $meetup_events ) ){
 						foreach ($meetup_events as $meetup_event ) {
@@ -87,8 +95,9 @@ class Import_Meetup_Events_Meetup {
 							$imported_events[] = $this->save_meetup_event( $meetup_event['node'], $event_data );
 						}	
 					}
-					$endcursor      = $get_upcoming_events['pageInfo']['endCursor'];
-					$have_next_page = $get_upcoming_events['pageInfo']['hasNextPage'];
+					$endcursor      = isset( $get_upcoming_events['pageInfo']['endCursor'] ) ? $get_upcoming_events['pageInfo']['endCursor'] : null;
+					$have_next_page = ! empty( $get_upcoming_events['pageInfo']['hasNextPage'] );
+					$page_count++;
 				}
 				if ( !empty( $event_data['import_past_events'] ) ) {
 					$endcursor      = null;
@@ -139,7 +148,7 @@ class Import_Meetup_Events_Meetup {
 				foreach ( $event_ids as $event_id ) {
 					if ( ! empty( $event_id ) ) {
 						$meetup_event_data = $api->getEvent( $event_id );
-						$meetup_event      = $meetup_event_data['data']['event'];				
+						$meetup_event      = isset( $meetup_event_data['data']['event'] ) ? $meetup_event_data['data']['event'] : null;				
 						if( !empty( $meetup_event ) ){
 							$imported_events[] = $this->save_meetup_event( $meetup_event, $event_data );	
 							if ( ! empty( $meetup_event['group']['urlname'] ) && ! empty( $ime_events->reviews ) && method_exists( $ime_events->reviews, 'sync_group_reviews' ) ) {
@@ -188,21 +197,22 @@ class Import_Meetup_Events_Meetup {
 		}
 
 		$parsedown         = new IMEParsedown();
+		$parsedown->setSafeMode( true );
 		$start             = isset( $meetup_event['dateTime'] ) ? $meetup_event['dateTime'] : ''; 
 		$end               = isset( $meetup_event['endTime'] ) ? $meetup_event['endTime'] : '';
 		$timezone          = $this->ime_get_timezone_from_datetime( $start );
 		$start_time        = strtotime( $this->convert_datetime_to_timezone_wise_datetime( $start, $timezone ) );
 		$end_time          = strtotime( $this->convert_datetime_to_timezone_wise_datetime( $end, $timezone ) );
 		$event_name        = isset( $meetup_event['title']) ? sanitize_text_field( $meetup_event['title'] ) : '';
-		$event_url         = isset( $meetup_event['eventUrl'] ) ? $meetup_event['eventUrl'] : '';
-		$image_url         = isset( $meetup_event['featuredEventPhoto']['highResUrl'] ) ? $meetup_event['featuredEventPhoto']['highResUrl'] : '';
+		$event_url         = isset( $meetup_event['eventUrl'] ) ? esc_url_raw( $meetup_event['eventUrl'] ) : '';
+		$image_url         = isset( $meetup_event['featuredEventPhoto']['highResUrl'] ) ? esc_url_raw( $meetup_event['featuredEventPhoto']['highResUrl'] ) : '';
 		$event_description = isset( $meetup_event['description'] ) ? $parsedown->text($meetup_event['description']) : '';
-		$status            = isset( $meetup_event['status'] ) ? $meetup_event['status'] : '';
-		$isOnline          = isset( $meetup_event['eventType'] ) ? $meetup_event['eventType'] : '';
-		$event_id          = isset( $meetup_event['id'] ) ? str_replace( '!chp', '', $meetup_event['id']  ) : '';
+		$status            = isset( $meetup_event['status'] ) ? sanitize_text_field( $meetup_event['status'] ) : '';
+		$isOnline          = isset( $meetup_event['eventType'] ) ? sanitize_text_field( $meetup_event['eventType'] ) : '';
+		$event_id          = isset( $meetup_event['id'] ) ? sanitize_text_field( str_replace( '!chp', '', $meetup_event['id']  ) ) : '';
 		$is_series         = !empty( $meetup_event['series'] ) ? $meetup_event['series'] : '';
 		$is_series         = !empty( $is_series ) ? true : false;
-		$alternative_iurl  = isset( $meetup_event['group']['keyGroupPhoto']['standardUrl'] ) ? $meetup_event['group']['keyGroupPhoto']['standardUrl'] : '';
+		$alternative_iurl  = isset( $meetup_event['group']['keyGroupPhoto']['standardUrl'] ) ? esc_url_raw( $meetup_event['group']['keyGroupPhoto']['standardUrl'] ) : '';
 
 		if( empty( $image_url ) ){
 			$image_url = $alternative_iurl;
@@ -279,15 +289,16 @@ class Import_Meetup_Events_Meetup {
 		if ( ! array_key_exists( 'group', $meetup_event ) ) {
 			return null;
 		}
-		$organizer = $meetup_event['group'];
+		$organizer       = $meetup_event['group'];
+		$urlname         = isset( $organizer['urlname'] ) ? sanitize_title( $organizer['urlname'] ) : '';
 		$event_organizer = array(
-			'ID'          => isset( $organizer['id'] ) ? $organizer['id'] : '',
-			'name'        => isset( $organizer['name'] ) ? $organizer['name'] : '',
-			'description' => isset( $organizer['description'] ) ? $organizer['description'] : '',
-			'email'       => isset( $organizer['emailAnnounceAddress'] ) ? $organizer['emailAnnounceAddress'] : '',
+			'ID'          => isset( $organizer['id'] ) ? sanitize_text_field( $organizer['id'] ) : '',
+			'name'        => isset( $organizer['name'] ) ? sanitize_text_field( $organizer['name'] ) : '',
+			'description' => isset( $organizer['description'] ) ? wp_kses_post( $organizer['description'] ) : '',
+			'email'       => isset( $organizer['emailAnnounceAddress'] ) ? sanitize_email( $organizer['emailAnnounceAddress'] ) : '',
 			'phone'       => '',
-			'url'         => isset( $organizer['urlname'] ) ? "https://www.meetup.com/".$organizer['urlname']."/":'',
-			'image_url'   => isset( $organizer['keyGroupPhoto']['standardUrl'] ) ? $organizer['keyGroupPhoto']['standardUrl'] : '',
+			'url'         => ! empty( $urlname ) ? esc_url_raw( 'https://www.meetup.com/' . $urlname . '/' ) : '',
+			'image_url'   => isset( $organizer['keyGroupPhoto']['standardUrl'] ) ? esc_url_raw( $organizer['keyGroupPhoto']['standardUrl'] ) : '',
 		);
 		return $event_organizer;
 	}
@@ -304,17 +315,17 @@ class Import_Meetup_Events_Meetup {
 			return null;
 		}
 
-		$venue = isset( $meetup_event['venues'][0] ) ? $meetup_event['venues'][0] : array();
+		$venue          = isset( $meetup_event['venues'][0] ) ? $meetup_event['venues'][0] : array();
 		$event_location = array(
-			'ID'           => isset( $venue['id'] ) ? $venue['id'] : '',
-			'name'         => isset( $venue['name'] ) ? $venue['name'] : '',
-			'full_address' => isset( $venue['address'] ) ? $venue['address'] : '',
-			'city'         => isset( $venue['city'] ) ? $venue['city'] : '',
-			'state'        => isset( $venue['state'] ) ? $venue['state'] : '',
-			'country'      => isset( $venue['country'] ) ? strtoupper( $venue['country'] ) : '',
-			'lat'          => isset( $venue['lat'] ) ? $venue['lat'] : '',
-			'long'         => isset( $venue['lon'] ) ? $venue['lon'] : '',
-			'zip'          => isset( $venue['postalCode'] ) ? $venue['postalCode'] : '',
+			'ID'           => isset( $venue['id'] ) ? sanitize_text_field( $venue['id'] ) : '',
+			'name'         => isset( $venue['name'] ) ? sanitize_text_field( $venue['name'] ) : '',
+			'full_address' => isset( $venue['address'] ) ? sanitize_text_field( $venue['address'] ) : '',
+			'city'         => isset( $venue['city'] ) ? sanitize_text_field( $venue['city'] ) : '',
+			'state'        => isset( $venue['state'] ) ? sanitize_text_field( $venue['state'] ) : '',
+			'country'      => isset( $venue['country'] ) ? sanitize_text_field( strtoupper( $venue['country'] ) ) : '',
+			'lat'          => ( isset( $venue['lat'] ) && is_numeric( $venue['lat'] ) ) ? (float) $venue['lat'] : '',
+			'long'         => ( isset( $venue['lon'] ) && is_numeric( $venue['lon'] ) ) ? (float) $venue['lon'] : '',
+			'zip'          => isset( $venue['postalCode'] ) ? sanitize_text_field( $venue['postalCode'] ) : '',
 		);
 		return $event_location;
 	}
@@ -348,7 +359,7 @@ class Import_Meetup_Events_Meetup {
 			$api               = new Import_Meetup_Events_Public_API();
 		}
 		$meetup_group_data = $api->getGroupName( $url_group_slug );
-		$get_group         = $meetup_group_data['data']['groupByUrlname'];
+		$get_group         = isset( $meetup_group_data['data']['groupByUrlname'] ) ? $meetup_group_data['data']['groupByUrlname'] : null;
 					
 		if ( is_array( $get_group ) && ! isset( $get_group['errors'] ) ) {
 			if ( ! empty( $get_group ) && array_key_exists( 'id', $get_group ) ) {
@@ -382,28 +393,36 @@ class Import_Meetup_Events_Meetup {
 	* Refresh Meetup user access token
 	*/
     function ime_refresh_user_token() {
-    	$ime_user_token_options = get_option( 'ime_user_token_options', array() );
+    	$ime_user_token_options = (array) get_option( 'ime_user_token_options', array() );
     	$meetup_options = get_option( IME_OPTIONS );
 		$meetup_oauth_key = isset( $meetup_options['meetup_oauth_key'] ) ? $meetup_options['meetup_oauth_key'] : '';
 		$meetup_oauth_secret = isset( $meetup_options['meetup_oauth_secret'] ) ? $meetup_options['meetup_oauth_secret'] : '';
-		$refresh_token = isset($ime_user_token_options->refresh_token) ? $ime_user_token_options->refresh_token : '';
+		$refresh_token = isset( $ime_user_token_options['refresh_token'] ) ? $ime_user_token_options['refresh_token'] : '';
 
 		if( $meetup_oauth_key != '' && $meetup_oauth_secret != '' && $refresh_token != '' ){
 			$token_url = 'https://secure.meetup.com/oauth2/access';
 			$args = array(
-				'method' => 'POST',
-				'headers' => array( 'content-type' => 'application/x-www-form-urlencoded'),
-				'body'    => "client_id={$meetup_oauth_key}&client_secret={$meetup_oauth_secret}&grant_type=refresh_token&refresh_token={$refresh_token}"
+				'method'  => 'POST',
+				'headers' => array( 'content-type' => 'application/x-www-form-urlencoded' ),
+				'body'    => array(
+					'client_id'     => $meetup_oauth_key,
+					'client_secret' => $meetup_oauth_secret,
+					'grant_type'    => 'refresh_token',
+					'refresh_token' => $refresh_token,
+				),
 			);
 			$access_token = "";
 			$ime_user_token_options = array();
 			$response = wp_remote_post( $token_url, $args );
+			if ( is_wp_error( $response ) ) {
+				return false;
+			}
 			$body = wp_remote_retrieve_body( $response );
 			$body_response = json_decode( $body );
 			if ($body != '' && isset( $body_response->access_token ) ) {
 				$access_token = $body_response->access_token;
 				delete_transient('ime_meetup_auth_token');
-			    update_option('ime_user_token_options', $body_response);
+			    update_option( 'ime_user_token_options', (array) $body_response, false );
 			    return $access_token;
 			}else{
 				return false;
@@ -423,8 +442,8 @@ class Import_Meetup_Events_Meetup {
 		$ime_transient_key = 'ime_meetup_auth_token';
 		$auth_token = get_transient( $ime_transient_key );
 		if ( false === $auth_token ) {
-			$ime_user_token_options = get_option( 'ime_user_token_options', array() );
-			if( !empty( $ime_user_token_options->refresh_token ) ){
+			$ime_user_token_options = (array) get_option( 'ime_user_token_options', array() );
+			if( !empty( $ime_user_token_options['refresh_token'] ) ){
 				$auth_token = $this->ime_refresh_user_token();
 				if($auth_token){
 					// Set transient.

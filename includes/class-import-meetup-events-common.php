@@ -34,6 +34,8 @@ class Import_Meetup_Events_Common {
 	public function convert_description( $post_description ) {
 		global $ime_events;
 
+		$post_description = wp_kses_post( $post_description );
+
 		if ( ! function_exists( 'is_plugin_active' ) ) {
 			require_once ABSPATH . 'wp-admin/includes/plugin.php';
 		}
@@ -108,6 +110,9 @@ class Import_Meetup_Events_Common {
 	 * Redirect after activate the plugin.
 	 */
 	public function ime_redirect_after_activation() {
+		if ( ! is_admin() || wp_doing_ajax() || ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
 		if ( get_option( 'ime_plugin_activated' ) ) {
 			delete_option( 'ime_plugin_activated' );
 			wp_safe_redirect( admin_url( 'admin.php?page=meetup_import&tab=ime_setup_wizard' ) );
@@ -122,6 +127,9 @@ class Import_Meetup_Events_Common {
 	 * @return void
 	 */
 	public function ime_check_for_minimum_pro_version() {
+		if ( ! is_admin() || wp_doing_ajax() || ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
 		if ( defined( 'IMEPRO_VERSION' ) ) {
 			if ( version_compare( IMEPRO_VERSION, IME_MIN_PRO_VERSION, '<' ) ) {
 				global $ime_warnings;
@@ -154,8 +162,14 @@ class Import_Meetup_Events_Common {
 	 * @return void
 	 */
 	function ime_render_terms_by_plugin() {
+		check_ajax_referer( 'ime_admin_ajax_nonce', 'nonce' );
+
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'You do not have sufficient permissions to perform this action.', 'import-meetup-events' ), 403 );
+		}
+
 		global $ime_events;
-		$event_plugin  = isset( $_REQUEST['event_plugin'] ) ? esc_attr( sanitize_text_field( wp_unslash( $_REQUEST['event_plugin'] ) ) ) : '' ; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$event_plugin  = isset( $_REQUEST['event_plugin'] ) ? esc_attr( sanitize_text_field( wp_unslash( $_REQUEST['event_plugin'] ) ) ) : '' ;
 		$event_taxonomy = '';
 		switch ( $event_plugin ) {
 			case 'ime':
@@ -1441,7 +1455,7 @@ function ime_is_pro(){
  */
 function get_ime_template( $template_name, $args = array(), $template_path = 'import-meetup-events', $default_path = '' ) {
 	if ( $args && is_array( $args ) ) {
-		extract( $args );
+		extract( $args, EXTR_SKIP );
 	}
 	include locate_ime_template( $template_name, $template_path, $default_path );
 }

@@ -69,7 +69,7 @@ class Import_Meetup_Events_List_Table extends WP_List_Table {
 		$source_data = get_post_meta( $item['ID'], 'import_eventdata', true );
 		$source = 'No Data Found';
 		if( !empty( $source_data['meetup_url'] ) ){
-			$source = '<a href="' . esc_url( $source_data['meetup_url'] ) . '" target="_blank" >' . esc_attr( $item['title'] ) . '</a>';
+			$source = '<a href="' . esc_url( $source_data['meetup_url'] ) . '" target="_blank" rel="noopener noreferrer">' . esc_html( $item['title'] ) . '</a>';
 		}
 
 		// Return the title contents.
@@ -77,11 +77,11 @@ class Import_Meetup_Events_List_Table extends WP_List_Table {
 		<span>%4$s</span></br>
 		<span>%5$s</span></br>
 		<span style="color:silver">(id:%2$s)</span>%3$s',
-		    $item['title'],
-		    $item['ID'],
+		    esc_html( $item['title'] ),
+		    absint( $item['ID'] ),
 		    $this->row_actions( $actions ),
-		    __('Origin', 'import-meetup-events') . ': <b>' . ucfirst( $item["import_origin"] ) . '</b>',
-			__('Source', 'import-meetup-events') . ': <b>' . $source . '</b>'
+		    esc_html__( 'Origin', 'import-meetup-events' ) . ': <b>' . esc_html( ucfirst( $item['import_origin'] ) ) . '</b>',
+			esc_html__( 'Source', 'import-meetup-events' ) . ': <b>' . $source . '</b>'
 		);
 	}
 
@@ -507,9 +507,9 @@ class Import_Meetup_Events_History_List_Table extends WP_List_Table {
 
 		// Return the title contents.
 		return sprintf('<strong>%1$s</strong><span>%3$s</span> %2$s',
-			$item['title'],
+			esc_html( $item['title'] ),
 			$this->row_actions( $actions ),
-			__('Origin', 'import-meetup-events') . ': <b>' . ucfirst( get_post_meta( $item['ID'], 'import_origin', true ) ) . '</b>'
+			esc_html__( 'Origin', 'import-meetup-events' ) . ': <b>' . esc_html( ucfirst( (string) get_post_meta( $item['ID'], 'import_origin', true ) ) ) . '</b>'
 		);
 	}
 
